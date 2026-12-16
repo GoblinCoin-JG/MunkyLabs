@@ -27,16 +27,32 @@ npm run dev
 
 Vite uses port 3000. For local-only access append `-- --host 127.0.0.1`. The scripts bundle the standalone players before starting. For a compiled preview run `npm run build` then `npm run preview`. Run `npm run offline` to package the portable file in `offline/`.
 
-### Live AI
+### Use your Codex login on localhost
 
-Set **OPENAI_API_KEY** in the server's environment or an untracked .env.local file, then restart the server. Never put credentials in chat, front-end variables or project files. Use an API project with access to the selected models. Requests are billable. The server needs outbound HTTPS to api.openai.com. For an environment-provided HTTPS proxy on Node 24, start the process with NODE_USE_ENV_PROXY=1.
+The server edition includes the official Codex CLI. Run it as the same operating system user who signed into Codex with ChatGPT. With no API key configured, `npm run dev` automatically checks that login. To use ChatGPT even if your shell already has an API key, start the studio with the following command.
 
-- **OPENAI_CODEX_MODEL** defaults to gpt-5-codex through the Responses API for planning, generation and revisions.
-- **OPENAI_IMAGE_MODEL** defaults to gpt-image-1 for concept images through the Images API.
+```sh
+npm run dev:codex
+```
+
+Open the local URL printed by Vite. The **ChatGPT** badge in the chat panel means the CLI found your sign-in. If the badge says **Local**, run `npx codex login status` in the project folder. If necessary run `npx codex login`, choose **Sign in with ChatGPT**, then click **Local → Check connection**. A browser session alone may require this one-time CLI login. If you use a custom `CODEX_HOME`, start MunkyLabs in the same environment.
+
+Chat, screenshot feedback, design proposals and custom builds use your Codex session. Your plan’s model access and usage limits apply. Concept art also requires a plan with image generation and a Codex session that returns an inline image. If an image is unavailable you can still upload references. A failed Codex request never retries against the API.
+
+The CLI manages its own credentials. MunkyLabs asks it for the login type and starts a fresh, ephemeral, read-only thread for each request. Only direct same-origin localhost clients may use the login. Static HTML, forwarded requests and the managed Codex cloud environment cannot use it.
+
+### Other connection options
+
+Set `MUNKYLABS_AI` in an untracked `.env.local` and restart with `npm run dev` to choose a provider. Use `codex` to always use your local sign-in, `local` to keep the studio on built-in commands, or `api` to select API billing. The default preserves the API connection when `OPENAI_API_KEY` is set. The `dev:codex` shortcut overrides both settings for that run.
+
+For API billing, supply **OPENAI_API_KEY** in the server's environment or `.env.local`. Requests use your API project's quota. The server needs outbound HTTPS to api.openai.com. For an environment-provided HTTPS proxy on Node 24, start the process with NODE_USE_ENV_PROXY=1. Never put credentials in chat, front-end variables or project files.
+
+- **OPENAI_CODEX_MODEL** defaults to gpt-5-codex through the Responses API for planning, generation and revisions. This setting applies only in API mode.
+- **OPENAI_IMAGE_MODEL** defaults to gpt-image-1 for concept images through the Images API. This setting applies only in API mode.
 - The connection indicator shows configuration. Submitting a request tests provider access. The server sends the brief, relevant project context, recent chat and any selected reference to OpenAI. Custom build revisions also send the prior build source. The art generator sends its prompt.
 - **Local** uses a limited command parser. Try “Try a sunset sky”, “Create a flight tuning tool”, “Add a note about a hidden harbor”, “Give my studio a forest theme”, or “Summarize my game”. Local commands have no vision, open-ended reasoning or generative capabilities.
 - Collaborator asks before applying proposals. Executor applies direct changes immediately. Autonomous allows a broader plan to apply automatically. These modes affect chat. Custom programs always have a separate review and explicit start step.
-- The server edition is for a single creator. Live routes require same-origin loopback access by default. For a private authenticated HTTPS reverse proxy, set MUNKYLABS_ORIGIN to its exact HTTPS origin without trailing slash and preserve Host. The proxy must provide authentication and isolate users. Keep the development and preview servers off the public Internet. Static hosting alone provides local commands.
+- The server edition is for a single creator. Live routes require same-origin loopback access by default. For API mode behind a private authenticated HTTPS reverse proxy, set MUNKYLABS_ORIGIN to its exact HTTPS origin without trailing slash and preserve Host. The proxy must provide authentication and isolate users. Keep the development and preview servers off the public Internet. Static hosting alone provides local commands.
 
 ## Design and validation
 
@@ -51,4 +67,4 @@ npm run test:studio
 npm run test:custom
 ```
 
-The browser suites use the installed Chromium at /usr/bin/chromium by default. Set CHROMIUM_PATH or STUDIO_URL to change the executable or test server. Tests use local commands or mocked OpenAI responses so they don't need paid credentials. Use a Chromium installation with WebGL 2 and MediaRecorder. The integrated suite exercises the canvas, chat edits, version creation, live document, tuning, saves, capture, playable waypoints, project transfer, design interview and mobile navigation.
+The browser suites use the installed Chromium at /usr/bin/chromium by default. Set CHROMIUM_PATH or STUDIO_URL to change the executable or test server. Tests use local commands or simulated API and CLI responses so they don't need paid credentials. Use a Chromium installation with WebGL 2 and MediaRecorder. The integrated suite exercises the canvas, chat edits, version creation, live document, tuning, saves, capture, playable waypoints, project transfer, design interview and mobile navigation.

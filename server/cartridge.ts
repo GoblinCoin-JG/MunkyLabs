@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { transform } from 'esbuild'
 import { cartridgeGuide, type Cartridge } from '../src/engine/cartridge/guide.ts'
 import { readCartridge, type CartridgeRequest } from '../src/ai/cartridge.ts'
-import { Failure, post, type Backend } from './openai.ts'
+import { Failure, complete, type Backend } from './openai.ts'
 
 const delimiter = '---SOURCE---'
 function instructions(kind: CartridgeRequest['kind']) {
@@ -56,34 +56,22 @@ export async function makeCartridge(
   input: CartridgeRequest,
   signal: AbortSignal,
 ): Promise<Cartridge> {
-  const response = await post(
+  const source = await complete(
     backend,
-    'responses',
     {
-      model: backend.model,
-      store: false,
       instructions: instructions(input.kind),
-      max_output_tokens: 16000,
-      input: [{ role: 'user', content: [{ type: 'input_text', text: JSON.stringify(input) }] }],
+      text: JSON.stringify(input),
+      timeout: 240000,
     },
     signal,
-    240000,
+    16000,
   )
+  if (source === null) throw new Failure(422, 'Codex declined this prototype. Try another idea.')
 
   const invalid = new Failure(
     502,
     'Codex returned an incomplete prototype. Try a smaller request. The existing version is unchanged.',
   )
-  if ((response.status && response.status !== 'completed') || !Array.isArray(response.output)) throw invalid
-  const result: string[] = []
-  for (const item of response.output) {
-    if (item?.type !== 'message' || !Array.isArray(item.content)) continue
-    for (const part of item.content) {
-      if (part?.type === 'refusal') throw new Failure(422, 'Codex declined this prototype. Try another idea.')
-      if (part?.type === 'output_text' && typeof part.text === 'string') result.push(part.text)
-    }
-  }
-  const source = result.join('')
   if (source.length > 64000) throw invalid
   const cartridge = decode(source, input.previous?.id ?? randomUUID())
   if (!cartridge) throw invalid

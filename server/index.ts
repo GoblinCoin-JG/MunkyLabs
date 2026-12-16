@@ -4,6 +4,7 @@ import { loadEnv } from 'vite'
 import { readRequest } from '../src/ai/validate.ts'
 import { readCartridgeRequest } from '../src/ai/cartridge.ts'
 import { ask, Failure, illustrate, type Backend } from './openai.ts'
+import { localCodex } from './codex.ts'
 import { makeCartridge } from './cartridge.ts'
 
 const loopback = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1', '[::1]', 'localhost'])
@@ -73,26 +74,36 @@ export function studioAPI(backend: Backend) {
       res.end(JSON.stringify(data))
     }
     const route = path.slice('/api/studio/'.length)
-    const authorized = trusted(req, backend.privateOrigin)
-    const enabled = authorized && Boolean(backend.apiKey.trim())
+    // A personal login is never shared with private proxies or forwarded clients.
+    const forwarded = Object.keys(req.headers).some(
+      (name) => name === 'forwarded' || name === 'x-real-ip' || name.startsWith('x-forwarded-'),
+    )
+    const authorized = backend.codex ? !forwarded && trusted(req) : trusted(req, backend.privateOrigin)
+    const keyAvailable = Boolean(backend.apiKey.trim())
+    const reason = !authorized
+      ? 'Open MunkyLabs on localhost to connect to Codex.'
+      : 'Live AI is disabled on this studio server.'
     if (route === 'status' && req.method === 'GET') {
-      return send(
-        200,
-        enabled
-          ? { available: true, model: backend.model }
-          : {
-              available: false,
-              reason: authorized
-                ? 'Set OPENAI_API_KEY on the studio server and restart it to connect Codex.'
-                : 'A private studio origin is required for live AI.',
-            },
-      )
+      if (authorized && backend.codex) {
+        try {
+          await backend.codex.check()
+          return send(200, { available: true, provider: 'codex' })
+        } catch (error) {
+          return send(200, {
+            available: false,
+            provider: 'local',
+            reason: error instanceof Failure ? error.message : 'Could not check the local Codex login.',
+          })
+        }
+      }
+      if (authorized && keyAvailable) return send(200, { available: true, provider: 'api', model: backend.model })
+      return send(200, { available: false, provider: 'local', reason })
     }
     if (route !== 'chat' && route !== 'image' && route !== 'cartridge')
       return send(404, { error: 'Unknown studio route.' })
     if (req.method !== 'POST') return send(405, { error: 'Expected POST.' })
     if (!authorized) return send(403, { error: 'Use this studio from its trusted origin.' })
-    if (!enabled) return send(503, { error: 'Set OPENAI_API_KEY on the studio server first.' })
+    if (!backend.codex && !keyAvailable) return send(503, { error: reason })
     const now = Date.now()
     const recent = starts[route].filter((time) => time > now - 60000)
     if (active >= 3 || recent.length >= limits[route].count) {
@@ -134,6 +145,22 @@ export function studioAPI(backend: Backend) {
   }
 }
 
+// Select once at server startup. A failed login must never fall through to a paid API request.
+export function studioBackend(env: Record<string, string>, cloud: boolean): Backend {
+  const apiKey = env.OPENAI_API_KEY?.trim() || ''
+  const provider = env.MUNKYLABS_AI || (apiKey ? 'api' : 'codex')
+  if (!['api', 'codex', 'local'].includes(provider))
+    throw new Error('Choose codex, api, or local for MUNKYLABS_AI.')
+  return {
+    apiKey: provider === 'api' ? apiKey : '',
+    codex: provider === 'codex' && !cloud ? localCodex() : undefined,
+    model: env.OPENAI_CODEX_MODEL || 'gpt-5-codex',
+    imageModel: env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
+    privateOrigin: env.MUNKYLABS_ORIGIN,
+    fetch,
+  }
+}
+
 export function studioAI(): Plugin {
   let api: ReturnType<typeof studioAPI>
   return {
@@ -141,13 +168,8 @@ export function studioAI(): Plugin {
     apply: 'serve',
     configResolved(config) {
       const env = loadEnv(config.mode, config.root, ['OPENAI_', 'MUNKYLABS_'])
-      api = studioAPI({
-        apiKey: env.OPENAI_API_KEY || '',
-        model: env.OPENAI_CODEX_MODEL || 'gpt-5-codex',
-        imageModel: env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
-        privateOrigin: env.MUNKYLABS_ORIGIN,
-        fetch,
-      })
+      if (config.mode === 'codex') env.MUNKYLABS_AI = 'codex'
+      api = studioAPI(studioBackend(env, Boolean(process.env.CODEX_ENVIRONMENT_ID)))
     },
     configureServer(server) {
       server.middlewares.use(api)

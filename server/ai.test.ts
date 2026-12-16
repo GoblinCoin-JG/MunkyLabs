@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { once } from 'node:events'
-import { studioAPI } from './index.ts'
+import { fileURLToPath } from 'node:url'
+import { localCodex, type LocalCodex } from './codex.ts'
+import { studioAPI, studioBackend } from './index.ts'
 import { askStudio, generateCartridge, localReply, type StudioRequest } from '../src/ai/index.ts'
 import { readPlan } from '../src/ai/validate.ts'
 
@@ -126,8 +128,8 @@ test('reject invalid plans atomically and never copy model-only keys into the st
 
 // Server integration tests exercise real loopback HTTP with a mocked OpenAI boundary.
 // No environment key or third-party requests are used.
-async function serve(t: TestContext, mock: typeof fetch, key = 'fixture') {
-  const api = studioAPI({ apiKey: key, fetch: mock, model: 'test-codex', imageModel: 'test-image' })
+async function serve(t: TestContext, mock: typeof fetch, key = 'fixture', codex?: LocalCodex) {
+  const api = studioAPI({ apiKey: key, codex, fetch: mock, model: 'test-codex', imageModel: 'test-image' })
   const server = createServer((req, res) => {
     void api(req, res, () => {
       res.writeHead(404).end()
@@ -139,11 +141,11 @@ async function serve(t: TestContext, mock: typeof fetch, key = 'fixture') {
     server.close()
   })
   const origin = 'http://127.0.0.1:' + (server.address() as AddressInfo).port
-  return (route: string, input?: unknown, source = origin) =>
+  return (route: string, input?: unknown, source = origin, headers = {}) =>
     fetch(origin + '/api/studio/' + route, {
       method: input ? 'POST' : 'GET',
       body: input ? JSON.stringify(input) : undefined,
-      headers: { 'X-MunkyLabs': 'studio', 'Content-Type': 'application/json', Origin: source },
+      headers: { 'X-MunkyLabs': 'studio', 'Content-Type': 'application/json', Origin: source, ...headers },
     })
 }
 
@@ -177,7 +179,7 @@ test('Responses API includes project context and an explicit visual, strips unkn
       ],
     })
   })
-  assert.deepEqual(await (await send('status')).json(), { available: true, model: 'test-codex' })
+  assert.deepEqual(await (await send('status')).json(), { available: true, provider: 'api', model: 'test-codex' })
   const image = 'data:image/webp;base64,UklGRg=='
   const response = await send('chat', {
     ...example,
@@ -355,4 +357,104 @@ test('cartridge validation rejects malformed sliders, broken headers and refusal
     assert.equal(response.status, status)
     assert.doesNotMatch(await response.text(), /raw refusal|Try a slider|invalid metadata/)
   }
+})
+
+test('localhost defaults to Codex, honors explicit API configuration and never uses a cloud worker login', () => {
+  assert.ok(studioBackend({}, false).codex)
+  const configured = { OPENAI_API_KEY: 'fixture' }
+  assert.equal(studioBackend(configured, false).codex, undefined)
+  const explicit = studioBackend({ ...configured, MUNKYLABS_AI: 'codex' }, false)
+  assert.equal(explicit.apiKey, '')
+  assert.ok(explicit.codex)
+  assert.equal(studioBackend({}, true).codex, undefined)
+  const offline = studioBackend({ ...configured, MUNKYLABS_AI: 'local' }, false)
+  assert.equal(offline.codex, undefined)
+  assert.equal(offline.apiKey, '')
+})
+
+const fixture = fileURLToPath(new URL('../tests/codex-fixture.mjs', import.meta.url))
+
+test('Codex stdio uses a ChatGPT login for visual chat and art, hides account data and never falls back to an API key', async (t) => {
+  let calls = 0
+  const send = await serve(
+    t,
+    async () => {
+      calls++
+      return Response.json({})
+    },
+    'unused',
+    localCodex(fixture),
+  )
+  const payload = { ...example, apiKey: 'ignored', image: 'data:image/webp;base64,UklGRg==' }
+  assert.deepEqual(await (await send('status')).json(), { available: true, provider: 'codex' })
+  assert.deepEqual(await (await send('chat', payload)).json(), {
+    source: 'codex',
+    reply: 'Try a sunset.',
+    actions: [{ type: 'game', settings: { timeOfDay: 'sunset' } }],
+  })
+  assert.match((await (await send('image', { prompt: 'Sunset' })).json()).image, /^data:image\/png;base64,iVBOR/)
+  assert.equal((await send('image', { prompt: 'unsafe' })).status, 502)
+  const limit = await send('image', { prompt: 'limit' })
+  assert.equal(limit.status, 429)
+  assert.doesNotMatch(await limit.text(), /private/)
+
+  // Logging out or switching CLI accounts after the page loads must stop generation.
+  const home = process.env.CODEX_HOME
+  process.env.CODEX_HOME = 'fixture-key'
+  try {
+    const signedOut = await (await send('status')).json()
+    assert.equal(signedOut.available, false)
+    assert.match(signedOut.reason, /npx codex login/)
+    assert.equal((await send('chat', payload)).status, 503)
+  } finally {
+    if (home === undefined) delete process.env.CODEX_HOME
+    else process.env.CODEX_HOME = home
+  }
+  assert.equal(calls, 0)
+})
+
+test('Codex builds use the same prototype validator and reject forwarded and cross-origin requests', async (t) => {
+  let calls = 0
+  const send = await serve(
+    t,
+    async () => {
+      throw new Error('unexpected API request')
+    },
+    '',
+    {
+      async check() {
+        calls++
+      },
+      async run(task) {
+        calls++
+        assert.match(task.instructions, /Make a playable game/)
+        assert.deepEqual(JSON.parse(task.text), prototypeBrief)
+        return calls === 1 ? JSON.stringify({ ...cartridgeHeader, code: program }) : 'bad prototype'
+      },
+    },
+  )
+  assert.equal((await send('cartridge', prototypeBrief, 'https://untrusted.example')).status, 403)
+  assert.equal(
+    (await send('cartridge', prototypeBrief, undefined, { 'X-Forwarded-For': '127.0.0.1' })).status,
+    403,
+  )
+  assert.equal(
+    (await (await send('status', undefined, undefined, { Forwarded: 'for=localhost' })).json()).available,
+    false,
+  )
+  assert.equal(calls, 0)
+  assert.equal((await (await send('cartridge', prototypeBrief)).json()).code, program)
+  assert.equal((await send('cartridge', prototypeBrief)).status, 502)
+  assert.equal(calls, 2)
+})
+
+test('Codex refuses unexpected approval requests and stops on timeouts and cancellation', async () => {
+  const codex = localCodex(fixture)
+  const task = { instructions: 'test', text: 'approval', timeout: 5000 }
+  const controller = new AbortController()
+  await assert.rejects(codex.run(task, controller.signal), { status: 502 })
+  await assert.rejects(codex.run({ ...task, text: 'wait', timeout: 100 }, controller.signal), { status: 504 })
+  const pending = codex.run({ ...task, text: 'wait' }, controller.signal)
+  setTimeout(() => controller.abort(), 100)
+  await assert.rejects(pending, { name: 'AbortError' })
 })

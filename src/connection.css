@@ -1,0 +1,58 @@
+.connection {
+  overflow-wrap: anywhere;
+}
+.connection-state {
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8f8f6;
+}
+.connection-state svg {
+  flex: none;
+}
+.connection-state small {
+  margin-top: 2px;
+  color: #62635d;
+}
+.connection p {
+  font-size: 13px;
+}
+.connection section,
+.connection details {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.connection h3,
+.connection summary {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+.connection summary {
+  cursor: pointer;
+}
+.connection h3,
+.connection details[open] summary {
+  margin-bottom: 8px;
+}
+.connection code {
+  color: var(--ink);
+  font-size: 12px;
+  user-select: all;
+}
+.connection-command {
+  justify-content: space-between;
+  background: #f6f6f3;
+  border-radius: 9px;
+  padding: 5px 8px 5px 14px;
+  min-height: 42px;
+  margin: -6px 0;
+}
+.connection-command code {
+  font-size: 13px;
+}
+.connection-actions {
+  justify-content: space-between;
+}

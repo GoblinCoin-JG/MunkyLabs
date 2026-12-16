@@ -47,6 +47,7 @@ import { Interview } from './Interview'
 import { asset } from './assets'
 import { extract, hex } from './art/colors'
 import { Chat, type Draft } from './Chat'
+import { Connection } from './Connection'
 const Art = lazy(() => import('./Art'))
 import './shell.css'
 const Custom = lazy(() => import('./Custom'))
@@ -99,7 +100,7 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
   const [chat, talk] = useState(innerWidth >= 1000),
     [draft, write] = useState<Draft>({ text: '' }),
     [pop, modal] = useState<Pop>(null)
-  const [status, setStatus] = useState<AIStatus>({ available: false }),
+  const [status, setStatus] = useState<AIStatus>({ available: false, checking: true }),
     [notice, notify] = useState(''),
     [saved, saving] = useState(storageError ? 'Unable to save' : 'Saved')
   const [label, version] = useState('')
@@ -584,41 +585,7 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
           update={update}
         />
       )}
-      {pop === 'connection' && (
-        <Modal title="Codex connection" close={close}>
-          <div className="ml-stack">
-            <p>
-              <strong>{status.available ? 'API configured · ' + status.model : 'Local commands'}</strong>
-              <br />
-              {status.available
-                ? 'The studio sends messages, project context and selected references to OpenAI when you submit a prompt. API usage may incur charges.'
-                : status.reason}
-            </p>
-            {!status.available && (
-              <>
-                <p>
-                  Local commands use built-in rules for game settings, tools and notes. They run on this device and
-                  can’t interpret images.
-                </p>
-                <p>
-                  For live design advice, image creation and visual feedback, run the server edition and set{' '}
-                  <code>OPENAI_API_KEY</code> on the server or in its private <code>.env.local</code> file. Restart
-                  MunkyLabs, then check again. Never paste a key into chat.
-                </p>
-              </>
-            )}
-            <button
-              className="ml-btn"
-              onClick={async () => {
-                await check()
-                notify('Connection settings checked')
-              }}
-            >
-              Check connection
-            </button>
-          </div>
-        </Modal>
-      )}
+      {pop === 'connection' && <Connection status={status} check={check} close={close} />}
       {pop === 'history' && (
         <Modal title="Project history" close={close}>
           <div className="ml-stack versions">

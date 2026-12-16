@@ -117,7 +117,7 @@ export function Chat(props: Props) {
     else if (view) navigate(view)
   }
   async function send(prompt = input) {
-    if (busy || !prompt.trim()) return
+    if (busy || status.checking || !prompt.trim()) return
     open(null)
     warn('')
     wait(true)
@@ -211,11 +211,18 @@ export function Chat(props: Props) {
         <b>Codex</b>
         <button
           className={'ai-state' + (status.available ? ' live' : '')}
+          disabled={status.checking}
           title="Connection settings"
           onClick={settings}
         >
           <i />
-          {status.available ? 'API' : 'Local'}
+          {status.checking
+            ? 'Checking…'
+            : !status.available
+              ? 'Local'
+              : status.provider === 'codex'
+                ? 'ChatGPT'
+                : 'API'}
         </button>
         <div style={{ flex: 1 }} />
         <Icon title="Chat options" onClick={() => open('chat')}>
@@ -313,16 +320,18 @@ export function Chat(props: Props) {
                 </p>
                 <p>{p.description || 'What should a player feel in the first 30 seconds?'}</p>
                 <p>
-                  {status.available
-                    ? 'Describe a mechanic, attach a reference or ask for alternatives.'
-                    : 'Local commands can adjust gameplay, build tools, and add design notes. Connect Codex for open-ended ideas.'}
+                  {status.checking
+                    ? 'Checking your Codex connection…'
+                    : status.available
+                      ? 'Describe a mechanic, attach a reference or ask for alternatives.'
+                      : 'Local commands can adjust gameplay, build tools, and add design notes. Connect Codex for open-ended ideas.'}
                 </p>
               </>
             )}
             <p className="next">What should we work on next?</p>
             <div className="quick-prompts">
               {suggestions.map(([Glyph, prompt]) => (
-                <button key={prompt} onClick={() => send(prompt)}>
+                <button key={prompt} disabled={status.checking} onClick={() => send(prompt)}>
                   <Glyph />
                   {prompt}
                 </button>
@@ -516,7 +525,12 @@ export function Chat(props: Props) {
               <Square size={15} fill="currentColor" />
             </Icon>
           ) : (
-            <Icon title="Send message" disabled={!input.trim()} onClick={() => send()} className="send">
+            <Icon
+              title="Send message"
+              disabled={status.checking || !input.trim()}
+              onClick={() => send()}
+              className="send"
+            >
               <ArrowUp />
             </Icon>
           )}

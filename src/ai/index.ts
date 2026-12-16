@@ -1,6 +1,6 @@
 import type { StudioRequest, StudioResult, AIStatus } from './types.ts'
 import { localReply } from './local.ts'
-import { readPlan } from './validate.ts'
+import { readPlan, validGeneratedImage } from './validate.ts'
 import { readCartridge, readCartridgeRequest, type CartridgeRequest } from './cartridge.ts'
 import type { Cartridge } from '../engine/cartridge/guide.ts'
 
@@ -12,16 +12,22 @@ declare const MUNKY_PORTABLE: boolean | undefined
 const prefix = '/api/studio/'
 const headers = { 'X-MunkyLabs': 'studio' }
 
+export const portableStudio =
+  (typeof MUNKY_PORTABLE !== 'undefined' && MUNKY_PORTABLE) ||
+  (typeof location !== 'undefined' && location.protocol === 'file:')
+
 export async function getAIStatus(): Promise<AIStatus> {
-  if (
-    (typeof MUNKY_PORTABLE !== 'undefined' && MUNKY_PORTABLE) ||
-    (typeof location !== 'undefined' && location.protocol === 'file:')
-  )
-    return { available: false, reason: 'This standalone copy runs on your device.' }
+  if (portableStudio)
+    return {
+      available: false,
+      provider: 'local',
+      images: false,
+      reason: 'This standalone copy runs on your device.',
+    }
   try {
     const response = await fetch(prefix + 'status', {
       headers,
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(10000),
       cache: 'no-store',
     })
     if (response.ok) {
@@ -82,10 +88,11 @@ export async function askStudio(
 
 export async function generateImage(prompt: string, signal?: AbortSignal): Promise<string> {
   const data = await send('image', { prompt }, signal)
-  if (typeof data.image !== 'string' || !data.image.startsWith('data:image/webp;base64,')) {
+  const { image } = data
+  if (!validGeneratedImage(image)) {
     throw new Error('The image could not be generated. Try a different prompt.')
   }
-  return data.image
+  return image
 }
 
 /** An explicit generation request. Chat plans can never create, revise or start cartridges. */

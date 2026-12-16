@@ -16,12 +16,28 @@ const edit = async (name, input) => page.getByLabel(name, { exact: true }).fill(
 const errors = []
 page.setDefaultTimeout(45000)
 page.on('pageerror', (e) => errors.push(e.message))
-await page.route('**/api/studio/status', (route) => route.fulfill({ json: { available: false } }))
+let connection = { available: false, provider: 'local' }
+await page.route('**/api/studio/status', (route) => route.fulfill({ json: connection }))
 try {
   await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:3000')
   await el('.board-card').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await el('.board-card').count(), 5)
+  await click('Local')
+  await text('npx codex login').waitFor()
+  connection = { available: true, provider: 'codex' }
+  await click('Check connection')
+  await text('Signed in with ChatGPT').waitFor()
+  await button('ChatGPT').waitFor()
+  connection = { available: true, provider: 'api', model: 'test-model' }
+  await click('Check connection')
+  await text('OpenAI API configured').waitFor()
+  await button('API').waitFor()
+  connection = { available: false, provider: 'local' }
+  await click('Check connection')
+  await text('Local commands').waitFor()
+  await click('Close')
+  console.log('Local, ChatGPT and API connection checks passed')
   await click('Add sticky note (N)')
   await edit('Title', 'Day two')
   await edit('Text', 'Find the north wind')
@@ -69,7 +85,10 @@ try {
   await el('.bc-note').getByText('Day two', { exact: true }).waitFor()
   console.log('Chat, review, automatic changes, workshop, live doc and persistence passed')
   await click('Project history')
-  await page.locator('dialog .versions').getByText(/^First draft/).waitFor()
+  await page
+    .locator('dialog .versions')
+    .getByText(/^First draft/)
+    .waitFor()
   await click('Close')
   await click('Playtest')
   await el('.md-goal').waitFor()

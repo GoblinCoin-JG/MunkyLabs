@@ -45,4 +45,11 @@ export type StudioRequest = {
   image?: string
 }
 export type StudioResult = { reply: string; actions: Action[]; source: 'local' | 'codex' }
-export type AIStatus = { available: boolean; model?: string; reason?: string }
+export type AIStatus = {
+  available: boolean
+  checking?: boolean
+  provider?: 'codex' | 'api' | 'local'
+  images?: boolean
+  model?: string
+  reason?: string
+}

@@ -162,3 +162,15 @@ export function readRequest(data: unknown): StudioRequest | undefined {
   }
   return out
 }
+
+export function validGeneratedImage(image: unknown): image is string {
+  // Accept only inline, base64-encoded raster images with a matching file signature.
+  return (
+    typeof image === 'string' &&
+    image.length <= 16000000 &&
+    /^data:image\/(?:webp;base64,UklGR|png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/)[a-zA-Z0-9+/]*={0,2}$/.test(
+      image,
+    ) &&
+    (image.length - image.indexOf(',') - 1) % 4 === 0
+  )
+}

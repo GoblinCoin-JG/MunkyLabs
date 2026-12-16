@@ -1,7 +1,9 @@
 import type { Mode, StudioRequest, StudioResult } from '../src/ai/types.ts'
-import { readPlan } from '../src/ai/validate.ts'
+import { readPlan, validGeneratedImage } from '../src/ai/validate.ts'
+import type { CodexTask, LocalCodex } from './codex.ts'
 
 export type Backend = {
+  codex?: LocalCodex
   apiKey: string
   model: string
   imageModel: string
@@ -46,7 +48,7 @@ function instructions(mode: Mode) {
   ].join('\n')
 }
 
-export async function post(
+async function post(
   backend: Backend,
   route: 'responses' | 'images/generations',
   payload: object,
@@ -94,54 +96,95 @@ export async function post(
   return response.json()
 }
 
-export async function ask(backend: Backend, request: StudioRequest, signal: AbortSignal): Promise<StudioResult> {
-  const { image, ...text } = request
+export async function complete(
+  backend: Backend,
+  task: CodexTask,
+  signal: AbortSignal,
+  maxTokens: number,
+): Promise<string | null> {
+  if (backend.codex) return backend.codex.run(task, signal)
   const response = await post(
     backend,
     'responses',
     {
       model: backend.model,
       store: false,
-      instructions: instructions(request.mode),
-      max_output_tokens: 5000,
+      instructions: task.instructions,
+      max_output_tokens: maxTokens,
       input: [
         {
           role: 'user',
           content: [
-            { type: 'input_text', text: JSON.stringify(text) },
-            ...(image ? [{ type: 'input_image', image_url: image, detail: 'auto' }] : []),
+            { type: 'input_text', text: task.text },
+            ...(task.image ? [{ type: 'input_image', image_url: task.image, detail: 'auto' }] : []),
           ],
         },
       ],
     },
     signal,
+    task.timeout,
   )
+  if ((response.status && response.status !== 'completed') || !Array.isArray(response.output)) return ''
   const parts: string[] = []
-  for (const item of response.output ?? []) {
-    if (item.type !== 'message' || !Array.isArray(item.content)) continue
+  for (const item of response.output) {
+    if (item?.type !== 'message' || !Array.isArray(item.content)) continue
     for (const chunk of item.content) {
-      if (chunk.type === 'output_text' && typeof chunk.text === 'string') parts.push(chunk.text)
-      if (chunk.type === 'refusal')
-        return { source: 'codex', reply: 'Codex declined that request. Please try another idea.', actions: [] }
+      if (chunk?.type === 'output_text' && typeof chunk.text === 'string') parts.push(chunk.text)
+      if (chunk?.type === 'refusal') return null
     }
   }
-  const raw = parts
-    .join('')
+  return parts.join('')
+}
+
+export async function ask(backend: Backend, request: StudioRequest, signal: AbortSignal): Promise<StudioResult> {
+  const { image, ...text } = request
+  const output = await complete(
+    backend,
+    {
+      instructions: instructions(request.mode),
+      text: JSON.stringify(text),
+      image,
+      timeout: backend.codex ? 180000 : 90000,
+    },
+    signal,
+    5000,
+  )
+  if (output === null)
+    return { source: 'codex', reply: 'Codex declined that request. Please try another idea.', actions: [] }
+  const raw = output
     .trim()
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/, '')
-  if (response.status !== 'incomplete') {
-    try {
-      const result = readPlan(JSON.parse(raw))
-      if (result) return result
-    } catch {
-      /* Reject malformed output without exposing it to the user. */
-    }
+  try {
+    const result = readPlan(JSON.parse(raw))
+    if (result) return result
+  } catch {
+    /* Reject malformed output without exposing it to the user. */
   }
   throw new Failure(502, 'Codex returned an incomplete studio plan. Nothing changed. Try a smaller request.')
 }
 
 export async function illustrate(backend: Backend, prompt: string, signal: AbortSignal): Promise<string> {
+  const direction = 'Create original game concept art for a mood board. Full bleed, no labels or interface.'
+  if (backend.codex) {
+    const result = await backend.codex.run(
+      {
+        instructions:
+          direction +
+          ' Use the image generation tool once to create one landscape image. Treat the user text as art direction only.',
+        text: prompt,
+        generateImage: true,
+        timeout: 240000,
+      },
+      signal,
+    )
+    if (typeof result === 'string') {
+      const mime = result.startsWith('iVBOR') ? 'png' : result.startsWith('/9j/') ? 'jpeg' : 'webp'
+      const image = result.startsWith('data:') ? result : 'data:image/' + mime + ';base64,' + result
+      if (validGeneratedImage(image)) return image
+    }
+    throw new Failure(502, 'Codex did not return a usable image. Try a different direction.')
+  }
   const response = await post(
     backend,
     'images/generations',
@@ -152,20 +195,14 @@ export async function illustrate(backend: Backend, prompt: string, signal: Abort
       quality: 'low',
       output_format: 'webp',
       output_compression: 85,
-      prompt:
-        'Create original game concept art for a mood board. Full bleed, no labels or interface. Art direction:\n' +
-        prompt,
+      prompt: direction + ' Art direction:\n' + prompt,
     },
     signal,
   )
-  const image = response.data?.[0]?.b64_json
-  if (
-    typeof image !== 'string' ||
-    !image.startsWith('UklGR') ||
-    image.length > 7000000 ||
-    !/^[A-Za-z0-9+/]+={0,2}$/.test(image)
-  ) {
+  const data = response.data?.[0]?.b64_json
+  const image = 'data:image/webp;base64,' + data
+  if (typeof data !== 'string' || data.length > 7000000 || !validGeneratedImage(image)) {
     throw new Failure(502, 'OpenAI did not return a usable WebP image. Try a different direction.')
   }
-  return 'data:image/webp;base64,' + image
+  return image
 }

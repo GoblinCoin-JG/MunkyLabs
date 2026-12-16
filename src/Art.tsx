@@ -254,6 +254,7 @@ function ArtPrint({ art, studio, report }: { art: Reference; studio: PanelProps;
 
 export default function Art(props: ArtProps) {
   const { project: p, update, ask, status, connect, navigate } = props
+  const canGenerate = status.available && status.images !== false
   const art = gallery(p)
   const [chosen, choose] = useState(art.find((a) => a.image === p.cover)?.id || art[0].id)
   const [opponent, setOpponent] = useState<string>()
@@ -302,7 +303,7 @@ export default function Art(props: ArtProps) {
     setOpponent(undefined)
   }
   async function generate() {
-    if (!prompt.trim() || working) return
+    if (!canGenerate || !prompt.trim() || working) return
     const controller = new AbortController()
     request.current = controller
     setWorking(true)
@@ -383,7 +384,7 @@ export default function Art(props: ArtProps) {
               className="ml-btn primary"
               disabled={working}
               onClick={() => {
-                if (!status.available) {
+                if (!canGenerate) {
                   connect()
                   return
                 }
@@ -397,6 +398,15 @@ export default function Art(props: ArtProps) {
             </button>
           </div>
         </div>
+        {status.available && !canGenerate && (
+          <p>
+            Image generation is unavailable on this connection. Upload a reference or{' '}
+            <button className="ml-link" onClick={connect}>
+              check settings
+            </button>
+            .
+          </p>
+        )}
         <div className="ml-art-gallery" ref={strip}>
           {art.map((item, i) => (
             <button
@@ -549,13 +559,17 @@ export default function Art(props: ArtProps) {
                 onChange={(e) => setPrompt(e.target.value)}
               />
             </label>
-            <p>Only this prompt is sent to OpenAI. Image generation uses your account’s API credits.</p>
+            <p>
+              {status.provider === 'codex'
+                ? 'Codex sends this prompt to OpenAI using your ChatGPT sign-in. Plan limits apply.'
+                : 'This prompt goes to OpenAI. Image generation may incur API charges.'}
+            </p>
             {issue && <p role="alert">{issue}</p>}
             <div className="ml-actions">
               <button type="button" className="ml-btn" onClick={close}>
                 Cancel
               </button>
-              <button className="ml-btn primary" disabled={working || !prompt.trim()}>
+              <button className="ml-btn primary" disabled={!canGenerate || working || !prompt.trim()}>
                 <Sparkles />
                 {working ? 'Generating…' : 'Generate image'}
               </button>
