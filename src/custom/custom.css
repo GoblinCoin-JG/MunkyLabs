@@ -1,0 +1,531 @@
+.ct-root {
+  container: custom / inline-size;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 98%, var(--ink));
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ct-gallery,
+.ct-editor {
+  max-width: 1050px;
+  margin: auto;
+  padding: clamp(16px, 4cqw, 48px);
+}
+.ct-gallery {
+  max-width: 980px;
+  padding-top: clamp(32px, 8cqw, 80px);
+}
+.ct-root h2,
+.ct-root h3 {
+  margin: 0;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.23;
+}
+.ct-root h2 {
+  font-size: clamp(23px, 4cqw, 32px);
+}
+.ct-root h3 {
+  font-size: 18px;
+}
+.ct-root p {
+  color: #61615d;
+  margin: 8px 0 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.ct-root small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #6c6c66;
+}
+.ct-root [role='alert'] {
+  color: #a13828;
+}
+.ct-root button {
+  transition:
+    color 0.16s,
+    background 0.16s,
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.ct-root :is(.ml-btn, .ml-link) svg {
+  width: 16px;
+  height: 16px;
+}
+.ct-root .ml-link {
+  font-size: 12px;
+}
+.ct-options {
+  display: grid;
+  gap: clamp(16px, 2.4cqw, 28px);
+  grid-template-columns: 1fr 1fr;
+  margin: 32px 0 38px;
+}
+.ct-options button,
+.ct-list button,
+.ct-prompt,
+.ct-stage,
+.ct-demo,
+.ct-experiment > section {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-shadow: 0 2px 4px #33211104;
+}
+.ct-options button {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 18px;
+}
+.ct-options button:hover,
+.ct-list button:hover {
+  border-color: #c9c9c1;
+  box-shadow: 0 5px 10px #3321110b;
+}
+.ct-options button > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: none;
+}
+.ct-options strong {
+  font-weight: 630;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 4px;
+}
+.ct-options strong svg,
+.ct-list button > svg:last-child {
+  width: 18px;
+  color: var(--muted);
+}
+.ct-options button:hover strong svg {
+  color: var(--accent);
+}
+.ct-options small {
+  padding: 0 18px;
+  font-size: 13px;
+}
+.ct-list {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.ct-list button {
+  min-width: 0;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 12px;
+  text-align: left;
+}
+.ct-list button > svg:first-child,
+.ct-sign {
+  background: var(--tint);
+  color: var(--accent-text);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  padding: 10px;
+  flex: none;
+}
+.ct-list span {
+  flex: 1;
+  min-width: 0;
+}
+.ct-list small,
+.ct-list b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-list b,
+.ct-demo b {
+  font-size: 14px;
+  font-weight: 610;
+}
+.ct-empty {
+  max-width: 805px;
+}
+.ct-sign {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  margin: 42px 0 18px;
+}
+.ct-sign svg {
+  width: 27px;
+  height: 27px;
+}
+.ct-top,
+.ct-review,
+.ct-demo,
+.ct-panelbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ct-top {
+  margin-bottom: 24px;
+  min-height: 34px;
+}
+.ct-top > div {
+  gap: 3px;
+}
+.ct-top .ml-btn {
+  margin-left: 6px;
+}
+.ct-review {
+  padding: 12px 15px;
+  background: var(--tint);
+  border-radius: 14px;
+  margin-bottom: 20px;
+  gap: 15px;
+}
+.ct-review strong {
+  margin-right: auto;
+  font-weight: 620;
+}
+.ct-request {
+  margin: 0 0 16px auto;
+  padding: 9px 14px;
+  width: fit-content;
+  max-width: 88%;
+  max-height: 88px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 13px 13px 2px 13px;
+  background: white;
+  white-space: pre-wrap;
+}
+.ct-prompt {
+  padding: 15px 17px;
+  margin: 20px 0 11px;
+}
+.ct-prompt:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.ct-prompt label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 620;
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+.ct-prompt textarea {
+  display: block;
+  width: 100%;
+  margin: 11px 0;
+  font-size: 14px;
+  border: none;
+  background: none;
+  outline: none;
+  line-height: 1.6;
+  resize: vertical;
+  padding: 0;
+}
+.ct-prompt textarea::placeholder {
+  color: #8a8981;
+}
+.ct-prompt [role='alert'] {
+  font-size: 13px;
+  margin: 4px 0 10px;
+}
+.ct-prompt .ct-panelbar {
+  gap: 8px;
+}
+.ct-prompt .ct-panelbar small {
+  font-size: 11px;
+}
+.ct-prompt .ml-btn {
+  margin-left: auto;
+}
+.ct-note {
+  margin: 0 2px;
+}
+.ct-demo {
+  margin: 26px 0;
+  padding: 17px 19px;
+  gap: 18px;
+}
+.ct-demo div {
+  flex: 1 1 260px;
+}
+.ct-demo small {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.ct-spin {
+  width: 15px;
+  height: 15px;
+  animation: ct-spin 0.8s linear infinite;
+}
+@keyframes ct-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ct-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 26cqw, 285px);
+  align-items: start;
+  gap: clamp(16px, 2.5cqw, 28px);
+}
+.ct-stage {
+  min-width: 0;
+}
+.ct-screen {
+  position: relative;
+  background: #152240;
+}
+.ct-screen canvas {
+  border: none;
+  width: 100%;
+  display: block;
+  aspect-ratio: 16/9;
+  outline: none;
+  cursor: crosshair;
+}
+.ct-screen canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.ct-start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  background:
+    radial-gradient(ellipse at top, #76b5bd50, transparent 70%),
+    radial-gradient(#d5f9f324 0.85px, transparent 1px) 50% 50%/18px 18px,
+    #19263e;
+}
+.ct-start .ml-btn,
+.ct-won {
+  border: none;
+  padding: 0 18px;
+  box-shadow: 0 2px 12px #1113;
+  min-height: 40px;
+  border-radius: 24px;
+}
+.ct-start .ml-btn svg {
+  width: 13px;
+}
+.ct-won {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.ct-stage .ct-panelbar {
+  padding: 7px 12px;
+  gap: 0;
+}
+.ct-stage .ct-panelbar .row {
+  gap: 2px;
+}
+.ct-stage b {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  margin-left: 7px;
+}
+.ct-stage .ct-hint {
+  margin: 0;
+  padding: 10px 15px;
+  font-size: 12px;
+  background: #fbfbfa;
+  border-top: 1px solid var(--line);
+}
+.ct-hint button {
+  color: var(--accent-text);
+}
+.ct-touch {
+  display: none;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+}
+.ct-touch button {
+  border: 1px solid var(--line);
+  background: #f6f6f4;
+  border-radius: 8px;
+  flex: 1;
+  height: 40px;
+  min-width: 0;
+  touch-action: none;
+  user-select: none;
+  font-size: 16px;
+}
+.ct-touch button:last-child {
+  padding: 0 9px;
+  font-size: 13px;
+  flex: 1.3;
+}
+.ct-touch button:active {
+  background: var(--tint);
+}
+.ct-experiment > section {
+  padding: 14px 17px 18px;
+  max-height: 510px;
+  overflow: auto;
+}
+.ct-experiment h3 {
+  font-size: 15px;
+}
+.ct-slider {
+  display: grid;
+  gap: 7px;
+  margin-top: 13px;
+  font-size: 12px;
+}
+.ct-slider span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ct-slider b {
+  font-weight: 540;
+}
+.ct-slider output {
+  flex: none;
+  color: #70706a;
+  font-variant-numeric: tabular-nums;
+}
+.ct-slider input {
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-block: 7px solid transparent;
+  padding: 0;
+  box-sizing: content-box;
+  background-clip: padding-box !important;
+  height: 4px;
+  cursor: pointer;
+  border-radius: 99px;
+}
+.ct-slider input::-webkit-slider-thumb {
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 4px #35280025;
+}
+.ct-slider input::-moz-range-thumb {
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: white;
+}
+.ct-slider input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ct-experiment .ml-btn:not(.ct-start .ml-btn, .ct-won),
+.ct-experiment small {
+  margin-top: 17px;
+  width: 100%;
+}
+.ct-notice {
+  position: sticky;
+  bottom: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.ct-notice button {
+  margin-left: 14px;
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  .ct-touch {
+    display: flex;
+  }
+}
+@container custom (max-width:680px) {
+  .ct-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ct-touch {
+    display: flex;
+  }
+  .ct-sign {
+    margin: 22px 0 15px;
+  }
+}
+@container custom (max-width:535px) {
+  .ct-options {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: 20px;
+  }
+  .ct-review {
+    padding: 12px;
+    gap: 10px;
+  }
+  .ct-review strong {
+    width: 100%;
+  }
+  .ct-top .ml-btn {
+    padding: 0 8px;
+  }
+  .ct-prompt {
+    padding: 13px;
+  }
+  .ct-top .icon-btn {
+    width: 25px;
+  }
+  .ct-top {
+    gap: 6px;
+  }
+  .ct-root p {
+    font-size: 13px;
+    margin-bottom: 18px;
+  }
+}
+
+@container custom (max-width:350px) {
+  .ct-stage .ct-panelbar {
+    padding-inline: 5px;
+  }
+  .ct-stage .icon-btn {
+    width: 26px;
+  }
+  .ct-stage .icon-btn svg {
+    width: 16px;
+  }
+}

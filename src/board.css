@@ -1,0 +1,357 @@
+.board {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  background-image: radial-gradient(circle, #52453026 0.94px, transparent 1.08px);
+  user-select: none;
+  container: board / inline-size;
+}
+.board .ml-inner {
+  user-select: text;
+}
+.map-layer {
+  position: absolute;
+  transform-origin: 0 0;
+  inset: 0;
+  pointer-events: none;
+}
+.board-card {
+  position: absolute;
+  pointer-events: auto;
+  background: white;
+  border-radius: 15px;
+  box-shadow:
+    0 3px 6px #27221812,
+    0 8px 18px #3726190a,
+    0 0 0 1px #30230f12;
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  transition: box-shadow 0.16s;
+  container: card / inline-size;
+}
+.board-card:hover {
+  box-shadow:
+    0 6px 18px #30231821,
+    0 0 0 1px #20170817;
+}
+.board-card.chosen {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  z-index: 2;
+}
+.board-card.bc-drawing,
+.board-card.bc-text {
+  background: none;
+  box-shadow: none;
+}
+.board-card:active,
+.board.hand:active {
+  cursor: grabbing;
+}
+.board.hand,
+.board.hand .board-card {
+  cursor: grab;
+}
+.board.pen,
+.board.link,
+.board.pen .board-card,
+.board.link .board-card {
+  cursor: crosshair;
+}
+.board-card img {
+  object-fit: cover;
+  flex: 1;
+  min-height: 0;
+  border-radius: 15px 15px 0 0;
+  pointer-events: none;
+}
+.bc-caption {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  height: 49px;
+  padding: 0 40px 0 17px;
+  gap: 10px;
+  letter-spacing: -0.35px;
+  font-weight: 560;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #373731;
+}
+.bc-caption svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #888881;
+}
+.bc-more {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  background: none;
+  width: 34px;
+  height: 34px;
+  color: #8b8b86;
+  border-radius: 9px;
+  display: grid;
+  place-content: center;
+}
+.bc-more svg {
+  width: 22px;
+  height: 22px;
+}
+.bc-more:hover {
+  background: #1111;
+  color: var(--ink);
+}
+.bc-note .bc-more,
+.bc-drawing .bc-more,
+.bc-text .bc-more {
+  opacity: 0;
+}
+.board-card:hover .bc-more,
+.board-card.chosen .bc-more,
+.bc-more:focus-visible {
+  opacity: 1;
+}
+.bc-palette .bc-more {
+  top: 8px;
+  right: 5px;
+  opacity: 0;
+}
+.bc-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: white;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  bottom: -10px;
+  right: -10px;
+  cursor: nwse-resize;
+}
+.bc-palette {
+  padding: 8px 16px 18px;
+  border-radius: 14px;
+}
+.bc-palette .bc-caption {
+  padding: 0;
+  gap: 7px;
+  height: 40px;
+  font-size: 16px;
+}
+.bc-palette .bc-caption svg {
+  color: #494942;
+}
+.swatches {
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+  margin-top: 5px;
+}
+.swatches span {
+  flex: 1;
+}
+.bc-text {
+  font-size: 21px;
+  overflow: hidden;
+}
+.bc-note {
+  border-radius: 3px 4px 12px 3px;
+  padding: 19px 23px 14px 27px;
+  color: #30302b;
+  font:
+    550 26px/1.11 'Caveat Variable',
+    cursive;
+  background-image: linear-gradient(165deg, #fff2, transparent 50%, #efa01b0d);
+  box-shadow:
+    0 5px 7px #4235150d,
+    0 8px 14px #42351510,
+    0 1px 1px #42351514;
+}
+.bc-note::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 28%;
+  width: 42%;
+  height: 25px;
+  transform: rotate(-7deg);
+  background: #e1cfa7a8;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    98% 20%,
+    100% 40%,
+    99% 60%,
+    100% 100%,
+    0 100%,
+    2% 80%,
+    0 65%,
+    2% 48%,
+    1% 34%,
+    2% 23%
+  );
+  box-shadow: 0 1px #0001;
+}
+.bc-note strong {
+  font-size: 30px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+.bc-content {
+  white-space: pre-line;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.mail-doodle {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  width: 64px;
+  transform: rotate(-10deg);
+  color: #4e4329;
+}
+.bc-note:hover .mail-doodle,
+.chosen .mail-doodle {
+  opacity: 0.25;
+}
+.board .floating,
+.board .mini-tools,
+.tool-hint {
+  position: absolute;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  padding: 6px;
+  border-radius: 15px;
+  background: var(--paper);
+  box-shadow:
+    0 5px 20px #2825170c,
+    0 2px 5px #2825170d,
+    0 0 0 1px #28251716;
+  z-index: 3;
+}
+.board .board-tools,
+.tool-hint,
+.mini-tools {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.board .board-tools {
+  bottom: 26px;
+  gap: 4px;
+}
+.board-tools .icon-btn {
+  width: 39px;
+  height: 39px;
+  border-radius: 10px;
+  color: #43433e;
+}
+.board-tools svg {
+  width: 20px;
+  height: 20px;
+}
+.board-tools .icon-btn.active {
+  background: #282925;
+  color: white;
+}
+.board .floating > span {
+  width: 1px;
+  background: var(--line);
+  margin: 0 4px;
+  height: 22px;
+}
+.board .board-zoom {
+  bottom: 30px;
+  left: 22px;
+  padding: 4px;
+  gap: 0;
+  border-radius: 11px;
+}
+.board-zoom button:not(.icon-btn) {
+  font-size: 12px;
+  font-weight: 550;
+  min-width: 41px;
+}
+.board-zoom .icon-btn {
+  width: 29px;
+  height: 29px;
+}
+.board-zoom svg {
+  width: 15px;
+  height: 15px;
+}
+.board .mini-tools {
+  border-radius: 10px;
+  gap: 0;
+  padding: 3px;
+}
+.tool-hint {
+  white-space: nowrap;
+  font-size: 13px;
+  bottom: 62px;
+  padding: 10px 15px;
+  gap: 22px;
+}
+.tool-hint label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.board-empty {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  min-width: 290px;
+}
+.board-empty .row {
+  justify-content: center;
+  margin-top: 22px;
+}
+.board-empty h2 {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+.board-empty p {
+  font-size: 14px;
+  color: var(--muted);
+}
+@container board (max-width:750px) {
+  .board .board-zoom {
+    left: 14px;
+    bottom: auto;
+    top: 12px;
+    padding: 2px;
+  }
+  .board .board-tools {
+    bottom: 18px;
+  }
+}
+@container board (max-width:480px) {
+  .board .board-tools {
+    gap: 1px;
+    padding: 4px;
+  }
+  .board-tools .icon-btn {
+    width: 34px;
+    height: 36px;
+  }
+  .board-tools .icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
