@@ -1,0 +1,205 @@
+.ms-toolbar,
+.ms-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ms-lost {
+  font-size: 12px;
+  color: #89492b;
+}
+.md-story .md-details .ms-goal {
+  font-size: 13px;
+  display: block;
+  text-align: left;
+  padding: 6px 9px;
+  background: var(--tint);
+  border-radius: 7px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ms-goal b {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding-right: 6px;
+  color: var(--accent-text);
+}
+.ms-plan,
+.ms-plan fieldset,
+.ms-fields,
+.ms-sync,
+.ms-still {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 12px;
+}
+.ms-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 35%) minmax(0, 1fr);
+  gap: 20px;
+}
+.ms-grid nav {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 370px;
+  gap: 4px;
+}
+.ms-grid nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  min-width: 0;
+  background: transparent;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+}
+.ms-grid nav button:hover {
+  background: #f7f7f5;
+}
+.ms-grid nav button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 35%, white);
+}
+.ms-grid nav button > *:first-child {
+  width: 44px;
+  height: 39px;
+  object-fit: cover;
+  flex: none;
+  border-radius: 6px;
+}
+.ms-grid nav button > svg:first-child {
+  color: #888980;
+  padding: 8px;
+  background: #eeeee9;
+}
+.ms-grid nav button > svg:last-child {
+  width: 16px;
+  flex: none;
+  color: var(--accent-text);
+}
+.ms-grid nav span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms-grid nav small {
+  display: block;
+  margin-bottom: 3px;
+}
+.ms-grid small,
+.ms-sync small {
+  color: #65665f;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.ms-plan fieldset {
+  padding: 7px 0;
+  margin: 0;
+  border: 0;
+}
+.ms-plan .ms-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.ms-check input,
+.ms-attach input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.ms-fields label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ms-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #d6d6d0;
+  background: white;
+  font-size: 14px;
+  font-weight: 450;
+}
+.ms-still {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  padding: 12px 0;
+}
+.ms-still img {
+  max-height: 155px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.ms-sync {
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: #f8f8f6;
+  gap: 8px;
+}
+.ms-plan p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ms-plan [role='alert'] {
+  font-size: 13px;
+  color: #9e321f;
+}
+.ms-footer {
+  justify-content: flex-end;
+  margin-top: 3px;
+}
+@media (max-width: 600px) {
+  .ml-inner:has(> .ms-plan) {
+    padding: 17px;
+  }
+  .ms-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ms-grid nav {
+    flex-direction: row;
+    padding-bottom: 5px;
+  }
+  .ms-grid nav button {
+    width: 150px;
+  }
+  .ms-grid nav button > *:first-child {
+    width: 32px;
+    height: 32px;
+  }
+  .ms-fields {
+    gap: 9px;
+  }
+  .ms-fields input {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .ms-plan .ml-btn {
+    flex: auto;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}

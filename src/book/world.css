@@ -1,0 +1,305 @@
+.gd-body.gd-world {
+  max-width: 1060px;
+  padding: clamp(18px, 3.5cqw, 42px) clamp(16px, 4.5cqw, 48px) 60px;
+}
+.wg-guide,
+.wg-about,
+.wg-detail section,
+.wg-form label,
+.wg-preview span:not(.wg-thumb) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.wg-guide header,
+.wg-edges,
+.wg-edge,
+.wg-filters,
+.wg-filters label,
+.wg-actions,
+.wg-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wg-guide header,
+.wg-edges {
+  justify-content: space-between;
+}
+.wg-guide header h2 {
+  font-size: clamp(28px, 4.5cqw, 44px);
+  margin-bottom: 4px;
+}
+.wg-guide small,
+.wg-form small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.45;
+}
+.wg-guide > p,
+.wg-guide article p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.wg-guide > p {
+  max-width: 60ch;
+}
+.wg-filters {
+  margin: 8px 0 5px;
+  flex-wrap: wrap;
+}
+.wg-filters label,
+.wg-filters select,
+.wg-form select {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 40px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  font-size: 13px;
+}
+.wg-filters select {
+  max-width: 48%;
+}
+.wg-filters label {
+  flex: 1;
+}
+.wg-filters input {
+  color: var(--ink);
+  border: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+  font: inherit;
+}
+.wg-filters input:focus {
+  outline: none;
+}
+.wg-filters label:focus-within {
+  outline: 2px solid var(--accent);
+}
+.wg-filters label svg {
+  color: var(--muted);
+}
+.wg-grid {
+  display: grid;
+  grid-template-columns: minmax(165px, 33%) minmax(0, 1fr);
+  gap: clamp(10px, 2.3cqw, 24px);
+  align-items: start;
+}
+.wg-list,
+.wg-detail,
+.wg-empty {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.wg-list {
+  padding: 6px;
+  max-height: 60dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  position: sticky;
+  top: 16px;
+}
+.wg-list button,
+.wg-edge > button:first-child {
+  padding: 9px 8px;
+  justify-content: flex-start;
+  text-align: left;
+  height: auto;
+  min-height: 50px;
+  gap: 10px;
+  width: 100%;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.35;
+  min-width: 0;
+}
+.wg-list button > span:last-child,
+.wg-edge button span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wg-list button small,
+.wg-edge button small {
+  display: block;
+  margin: 2px 0;
+}
+.wg-list button[aria-pressed='true'],
+.wg-list button[aria-pressed='true']:hover:not(:disabled) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--paper));
+}
+.wg-thumb {
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+  background: var(--gd-faint, var(--line));
+  color: var(--gd-mark, var(--accent));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+.wg-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wg-thumb svg {
+  width: 19px;
+  height: 19px;
+}
+.wg-detail:focus {
+  outline: none;
+}
+.wg-about,
+.wg-detail section {
+  padding: clamp(14px, 2.6cqw, 26px);
+}
+.wg-about > small {
+  color: var(--gd-mark);
+  font-weight: 600;
+}
+.wg-detail section {
+  gap: 4px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.wg-edge + .wg-edge {
+  border-top: 1px solid var(--line);
+}
+.wg-edge > button:first-child {
+  flex: 1;
+  width: auto;
+  padding-inline: 4px;
+}
+.wg-edge > button:last-child:not(:first-child) {
+  width: 30px;
+}
+.wg-edge small {
+  font-size: 11px;
+}
+.wg-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wg-cover {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  background: var(--gd-faint);
+}
+.wg-copy {
+  max-height: 200px;
+  overflow: auto;
+}
+.wg-lore {
+  border-left: 2px solid var(--accent);
+  padding-left: 13px;
+}
+.wg-empty {
+  display: grid;
+  place-items: center;
+  gap: 7px;
+  text-align: center;
+  padding: 40px 20px;
+  margin-top: 18px;
+  background: var(--gd-faint);
+}
+.wg-empty p {
+  max-width: 44ch;
+  font-size: 13px;
+}
+.wg-empty svg {
+  color: var(--gd-mark);
+  width: 27px;
+  height: 27px;
+}
+.wg-guide .wg-missing {
+  color: var(--gd-mark);
+  height: auto;
+  justify-content: flex-start;
+  background: var(--gd-faint);
+  padding: 10px 12px;
+}
+.wg-form label {
+  gap: 5px;
+  font-size: 13px;
+}
+.wg-form .ml-actions {
+  flex-wrap: wrap;
+}
+.wg-form .ml-link {
+  margin-right: auto;
+}
+.wg-form :is(input, select, textarea) {
+  width: 100%;
+  max-width: 100%;
+}
+.wg-sample {
+  width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.wg-preview {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.wg-preview span:not(.wg-thumb) {
+  gap: 2px;
+}
+@container book (max-width:580px) {
+  .wg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wg-list {
+    position: static;
+    max-height: 180px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .wg-list button {
+    gap: 8px;
+    padding: 7px;
+    font-size: 12px;
+  }
+  .wg-list button small {
+    font-size: 11px;
+  }
+  .wg-thumb {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .wg-edges {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .wg-filters label {
+    padding: 0 8px;
+    gap: 5px;
+  }
+  .wg-filters select {
+    font-size: 12px;
+    max-width: 40%;
+    padding-inline: 6px;
+  }
+  .gd-nav {
+    gap: 10px;
+  }
+}

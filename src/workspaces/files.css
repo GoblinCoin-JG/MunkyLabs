@@ -115,3 +115,122 @@ button.saved:hover {
   font-size: 12px;
   color: var(--muted);
 }
+
+.wf .wf-live {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px;
+  background: var(--tint);
+  border-radius: 12px;
+}
+.wf .wf-live > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wf .cm-model,
+.wf .cm-wave {
+  width: 100%;
+  max-height: 51dvh;
+  object-fit: contain;
+}
+.wf audio {
+  width: 100%;
+}
+.wf details > summary {
+  font-weight: 550;
+  font-size: 13px;
+  cursor: pointer;
+}
+.wf details[open] > summary {
+  margin-bottom: 12px;
+}
+.wf input[type='search'] {
+  width: 100%;
+}
+@media (max-width: 540px) {
+  .wf input[type='search'] {
+    font-size: 16px;
+  }
+  .wf .wf-row span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.wf .wf-more {
+  font-size: 11px;
+  font-weight: 580;
+  color: var(--accent-text);
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--tint);
+}
+.wf-aliases {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wf-aliases summary {
+  cursor: pointer;
+}
+.wf-aliases ul {
+  padding-left: 20px;
+  line-height: 1.7;
+  max-height: 132px;
+  overflow: auto;
+}
+
+.wf-pending {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  background: var(--studio-paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wf-pending > div,
+.wf-pending article > div,
+.wf-pending .ml-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.wf-pending > div {
+  justify-content: space-between;
+}
+.wf-pending b {
+  font-size: 14px;
+}
+.wf-pending article {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.wf-pending article small {
+  display: block;
+  font-size: 12px;
+  color: #636361;
+  margin: 3px 0 8px;
+}
+.ml-stack .wf-pending p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+.wf-pending .ml-btn {
+  font-size: 12px;
+  gap: 6px;
+}
+.wf-pending .ml-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.wf-pending [role='alert'] {
+  color: #953e22;
+}

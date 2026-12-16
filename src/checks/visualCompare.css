@@ -1,0 +1,234 @@
+.ml-dialog.wide:has(> .ml-inner > .vx-body) {
+  width: min(890px, 96vw);
+}
+.vx-body {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.vx-body small {
+  display: block;
+  color: #62645f;
+  font-size: 12px;
+}
+.vx-open {
+  justify-self: center;
+  align-self: center;
+}
+.vx-tabs,
+.vx-tools,
+.vx-stats,
+.vx-tabs button,
+.vx-tools label,
+.vx-slide {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.vx-tools,
+.vx-stats,
+.vx-slide {
+  justify-content: space-between;
+}
+.vx-tabs {
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  border-radius: 10px;
+  padding: 3px;
+  gap: 0;
+}
+.vx-tabs button {
+  font-size: 12px;
+  min-height: 33px;
+  font-weight: 560;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 8px;
+  gap: 5px;
+}
+.vx-tabs button[aria-pressed='true'] {
+  background: var(--paper);
+  box-shadow: 0 1px 5px #0001;
+  color: var(--accent-text);
+}
+.vx-tools button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.vx-body .vx-tools label {
+  flex-direction: row;
+}
+.vx-tools label select {
+  min-width: 0;
+  width: auto;
+}
+.vx-body .ml-actions {
+  flex-wrap: wrap;
+  margin: 0;
+}
+.vx-frame {
+  width: 100%;
+  max-width: min(100%, clamp(360px, calc((92dvh - 475px) * 16 / 9), 820px));
+  margin: auto;
+  aspect-ratio: 16/9;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #151826;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.vx-frame.mask {
+  cursor: default;
+  touch-action: pan-y;
+}
+.vx-frame.pick {
+  cursor: crosshair;
+  touch-action: none;
+}
+.vx-frame img,
+.vx-frame canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.vx-frame.mask img {
+  filter: saturate(0.4) brightness(0.73);
+}
+.vx-stage {
+  text-align: center;
+  background: #1b212a;
+  border-radius: 12px;
+  color: white;
+  padding: 8px;
+}
+.vx-divider,
+.vx-area {
+  position: absolute;
+  pointer-events: none;
+}
+.vx-divider {
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 3px #181b20;
+  inset-block: 0;
+}
+.vx-divider:before {
+  content: '↔';
+  display: grid;
+  place-content: center;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  left: 50%;
+  position: absolute;
+  border-radius: 50%;
+  color: #1b212a;
+  background: white;
+  width: 31px;
+  height: 31px;
+  font-size: 19px;
+  box-shadow: 0 0 4px #0003;
+}
+.vx-area {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 2000px #060912a1;
+}
+.vx-body .vx-stage small {
+  color: #f1f2f5;
+  margin: 9px;
+}
+.vx-slide {
+  padding: 8px 8px 0;
+  gap: 12px;
+  font-size: 12px;
+}
+.vx-slide input {
+  flex: 1 1 90px;
+  min-width: 0;
+  accent-color: #ffaf86;
+}
+.vx-stats strong {
+  display: block;
+  font-size: 21px;
+  letter-spacing: -0.65px;
+}
+.vx-stats label {
+  display: grid;
+  gap: 3px;
+}
+.vx-stats input {
+  accent-color: var(--accent);
+  width: 100%;
+}
+.vx-strip {
+  display: flex;
+  overflow: auto;
+  align-items: stretch;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+.vx-strip button {
+  position: relative;
+  flex: 1 0 36px;
+  min-width: 36px;
+  max-width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: 3px;
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  border: 1px solid var(--line);
+  padding: 3px;
+  height: 52px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  text-align: center;
+  color: var(--ink);
+}
+.vx-strip button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  font-weight: 700;
+}
+.vx-strip i {
+  display: block;
+  background: var(--accent);
+  border-radius: 3px;
+}
+.vx-body .vx-tools label select {
+  width: auto;
+}
+.vx-tools .ml-link:focus-visible,
+.vx-strip button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (max-width: 610px) {
+  .ml-dialog.wide:has(> .ml-inner > .vx-body) > .ml-inner {
+    padding: 14px;
+  }
+  .vx-slide input {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .vx-tabs button {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .vx-sensitivity {
+    width: 100%;
+  }
+}

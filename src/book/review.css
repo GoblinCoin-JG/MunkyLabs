@@ -1,0 +1,240 @@
+.dr-review,
+.dr-review section,
+.dr-item,
+.dr-directory,
+.dr-entries,
+.dr-entries > div,
+.dr-objective {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dr-review {
+  gap: 18px;
+}
+.dr-review .dr-ask,
+.dr-item {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.dr-review .dr-ask {
+  background: var(--studio-paper);
+}
+.dr-review h3,
+.dr-item label {
+  display: flex;
+  gap: 7px;
+  font-weight: 620;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.dr-item label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  margin: 0;
+  flex: none;
+}
+.dr-review svg,
+.dr-directory svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.dr-review p,
+.dr-review li {
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.dr-review ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #80452c;
+}
+.dr-review li + li {
+  margin-top: 6px;
+}
+.dr-review .dr-buttons,
+.dr-footer,
+.dr-connection {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.dr-buttons input,
+.dr-review textarea {
+  font: inherit;
+  border: 1px solid #d7d7d1;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+  padding: 9px 11px;
+  min-width: 0;
+}
+.dr-buttons input {
+  flex: 1 1 225px;
+}
+.dr-review textarea {
+  width: 100%;
+  resize: vertical;
+}
+.dr-buttons .ml-link,
+.dr-review summary {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dr-review .dr-option {
+  padding: 7px 10px;
+  text-align: left;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--accent-text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.dr-review .dr-option:hover {
+  text-decoration: underline;
+}
+.dr-review .dr-footer {
+  position: sticky;
+  bottom: -1px;
+  padding: 12px 0 6px;
+  background: white;
+  border-top: 1px solid var(--line);
+}
+.dr-footer button {
+  margin-left: auto;
+}
+.dr-review .dr-footer p {
+  flex: 1 1 230px;
+}
+.dr-item [role='alert'] {
+  color: #952811;
+}
+.gd-book .dr-flag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  text-align: left;
+  border-radius: 8px;
+  background: #fff1df;
+  color: #804117;
+  padding: 9px 11px;
+  margin: 9px 0;
+}
+.dr-flag svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.gd-book .gd-sections-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gd-sections-bar > .gd-status {
+  margin-right: auto;
+}
+.dr-directory,
+.dr-connection {
+  margin: 18px 0 22px;
+}
+.dr-directory h3 {
+  margin: 3px 0;
+}
+.dr-directory details,
+.dr-connection {
+  padding: 13px 14px;
+  background: var(--studio-paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.dr-directory summary,
+.dr-directory button {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  cursor: pointer;
+  gap: 7px;
+  font-size: 13px;
+  text-align: left;
+}
+.dr-directory summary span,
+.dr-directory button small {
+  margin-left: auto;
+  color: #61625c;
+}
+.dr-directory details[open] summary > svg {
+  transform: rotate(180deg);
+}
+.dr-directory details[open] summary {
+  margin-bottom: 10px;
+}
+.dr-directory .dr-entries {
+  max-height: 310px;
+  overflow: auto;
+  gap: 0;
+  margin: 6px 0 13px;
+  overscroll-behavior: contain;
+}
+.gd-book .dr-entries > div > button {
+  justify-content: flex-start;
+  align-self: flex-start;
+}
+.dr-entries > div {
+  padding: 9px 0;
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+}
+.dr-directory small {
+  font-size: 12px;
+  color: #63645d;
+  display: block;
+}
+.dr-directory > button,
+.dr-backlinks button,
+.dr-entries > div > button {
+  color: var(--accent-text);
+}
+.dr-directory .dr-board {
+  display: grid;
+  max-width: 290px;
+  gap: 1px;
+  margin: 12px 0;
+}
+.dr-board i {
+  aspect-ratio: 1;
+}
+.dr-objective {
+  padding-left: 12px;
+  gap: 2px;
+  border-left: 2px solid var(--accent);
+  margin: 8px 0;
+}
+@media (max-width: 550px) {
+  .dr-buttons input,
+  .dr-review textarea {
+    font-size: 16px;
+  }
+  .dr-review .dr-ask,
+  .dr-item {
+    padding: 12px;
+  }
+  .dr-review .dr-buttons .ml-btn {
+    flex: 1;
+  }
+}

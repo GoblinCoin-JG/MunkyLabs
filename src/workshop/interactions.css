@@ -1,0 +1,246 @@
+.ml-dialog.wide:has(.ia-setup) {
+  width: min(1160px, 96vw);
+  max-width: 96vw;
+}
+.ia-setup,
+.ia-view,
+.ia-preview,
+.ia-option {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-size: 14px;
+  color: var(--ink);
+}
+.ia-setup {
+  container: setup / inline-size;
+}
+.ia-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(325px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.ia-preview {
+  display: grid;
+  gap: 12px;
+}
+.ia-preview .gs-player {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.ia-preview .gs-player canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 12px;
+  touch-action: none;
+}
+.ia-preview p {
+  margin: 0;
+  font-size: 13px;
+  color: #585953;
+}
+.ia-caption,
+.ia-bottom,
+.ia-objects,
+.ia-roles button,
+.ia-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ia-caption,
+.ia-bottom,
+.ia-objects,
+.ia-option {
+  flex-wrap: wrap;
+}
+.ia-caption {
+  justify-content: space-between;
+}
+.ia-caption span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #51534e;
+  font-size: 12px;
+  font-weight: 500;
+}
+.ia-view {
+  display: grid;
+  gap: 12px;
+  container: actions / inline-size;
+}
+.ia-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(164px, 100%), 1fr));
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+  padding: 3px;
+}
+.ia-view .ia-roles button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 12px;
+  text-align: left;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.ia-view .ia-roles button[aria-pressed='true'],
+.ia-view .ia-roles button:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.ia-roles i {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #2219051a;
+  border-radius: 50%;
+}
+.ia-roles span {
+  min-width: 0;
+}
+.ia-view small,
+.ia-option small,
+.ia-bottom small {
+  display: block;
+  color: #595c55;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ia-roles small svg {
+  display: inline-block;
+  vertical-align: -2px;
+  width: 13px;
+  height: 13px;
+}
+.ia-form {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  background: color-mix(in srgb, var(--paper) 97%, var(--ink));
+}
+.ia-form > b {
+  font-size: 17px;
+}
+.ia-objects {
+  gap: 4px 8px;
+  overflow: auto;
+  max-height: 80px;
+}
+.ia-objects span,
+.ia-objects .ml-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  min-width: 0;
+}
+.ia-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.ia-fields label,
+.ia-fields .gs-number {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.ia-fields label:has([aria-label='Requires']),
+.ia-wide {
+  grid-column: 1/-1;
+}
+.ia-fields :is(input, textarea, select) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 9px;
+  min-height: 38px;
+  font-size: 14px;
+  font-weight: 450;
+  background: var(--paper);
+  color: var(--ink);
+}
+.ia-setup [role='alert'] {
+  font-size: 13px;
+  color: #993d27;
+  line-height: 1.45;
+}
+.ia-bottom {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.ia-bottom small {
+  margin-right: auto;
+  flex: 1;
+  min-width: min(230px, 100%);
+}
+.ia-option {
+  padding: 14px 16px;
+  margin-top: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.ia-option > div {
+  flex: 1;
+  min-width: min(225px, 100%);
+}
+.ia-option .ml-btn {
+  height: auto;
+  white-space: normal;
+  max-width: 100%;
+}
+@container setup (max-width:770px) {
+  .ia-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .ia-bottom small {
+    flex: 0 0 100%;
+  }
+}
+@container actions (max-width:330px) {
+  .ia-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ia-view .ia-roles button {
+    font-size: 12px;
+    padding: 8px;
+    gap: 5px;
+  }
+  .ia-form {
+    padding: 12px;
+  }
+  .ia-roles i {
+    width: 8px;
+    height: 8px;
+  }
+  .ia-roles small {
+    font-size: 11px;
+  }
+}

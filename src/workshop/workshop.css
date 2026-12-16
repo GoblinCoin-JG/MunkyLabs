@@ -144,6 +144,26 @@
 .ws-bar > div {
   flex: none;
 }
+.ws-tools {
+  margin-bottom: 24px;
+  border: var(--ws-border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.ws-tools .ws-row {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ws-tools .ws-row > div {
+  min-width: 0;
+  display: block;
+  flex: 1 1 240px;
+}
+.ws-tools small {
+  margin-top: 3px;
+}
 .ws-bar .ws-title {
   gap: 11px;
   text-align: left;
@@ -204,6 +224,8 @@
   overflow: hidden;
 }
 .ws-stage {
+  width: 100%;
+  min-width: 0;
   position: relative;
   background: #dee7e7;
   aspect-ratio: 1.58;

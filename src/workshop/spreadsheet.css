@@ -1,0 +1,220 @@
+.ml-dialog.wide:has(.sh-main) {
+  width: min(844px, 94vw);
+  max-width: 94vw;
+}
+.sh-main,
+.sh-source,
+.sh-preview,
+.sh-maps,
+.sh-maps label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.sh-main {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+  container: sheet / inline-size;
+}
+.sh-source,
+.sh-maps label {
+  gap: 5px;
+}
+.sh-line,
+.sh-group,
+.sh-group label,
+.sh-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sh-line {
+  justify-content: space-between;
+}
+.sh-main small {
+  font-size: 12px;
+  color: #61635d;
+}
+.sh-main :is(input:not([type='checkbox']), select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: white;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  font: inherit;
+}
+.sh-main .sh-name input {
+  flex: 1 1 15em;
+}
+.ml-dialog .sh-main textarea {
+  width: 100%;
+  min-height: 90px;
+  max-height: 180px;
+  padding: 12px;
+  resize: vertical;
+  font:
+    13px/1.55 ui-monospace,
+    Consolas,
+    monospace;
+  tab-size: 10;
+  white-space: pre;
+  overflow: auto;
+}
+.sh-main input[type='checkbox'] {
+  accent-color: var(--accent-text);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.sh-group {
+  gap: 9px 16px;
+}
+.sh-main .ml-btn svg {
+  height: 16px;
+  width: 16px;
+}
+.sh-maps {
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  background: #f7f7f5;
+  padding: 12px;
+  border-radius: 12px;
+  align-items: end;
+}
+.sh-maps label > span {
+  font-weight: 570;
+  font-size: 12px;
+}
+.sh-main [role='alert'] {
+  background: #fff4ed;
+  color: #96381a;
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+.sh-scroll {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 220px;
+}
+.sh-preview table {
+  border-spacing: 0;
+  text-align: left;
+  font-size: 12px;
+  width: 100%;
+}
+.sh-preview th,
+.sh-preview td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: left;
+  min-width: 8.4em;
+  max-width: 270px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sh-preview th:first-child {
+  min-width: 0;
+}
+.sh-preview thead th {
+  position: sticky;
+  top: 0;
+  background: #f6f6f3;
+}
+.sh-preview td[data-changed='true'] {
+  background: color-mix(in srgb, var(--accent) 10%, white);
+}
+.sh-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -2px;
+  margin-right: 5px;
+  border: 1px solid #0001;
+  border-radius: 4px;
+}
+.sh-footer {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+@container sheet (max-width:450px) {
+  .sh-group,
+  .sh-group label {
+    gap: 8px;
+  }
+  .sh-main .ml-btn {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .sh-main textarea {
+    tab-size: 5;
+  }
+  .sh-maps {
+    grid-template-columns: repeat(auto-fit, minmax(min(106px, 100%), 1fr));
+  }
+  .sh-footer .sh-group {
+    margin-left: auto;
+  }
+}
+
+.gs-field textarea,
+.gs-scroll textarea {
+  resize: vertical;
+  max-width: 100%;
+  min-width: min(155px, 100%);
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+}
+@container sheet (max-width:505px) {
+  .sh-scroll {
+    max-height: 270px;
+  }
+  .sh-preview table,
+  .sh-preview tbody,
+  .sh-preview tr {
+    display: block;
+  }
+  .sh-preview thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .sh-preview th[scope='row'] {
+    display: block;
+    position: sticky;
+    top: 0;
+    background: #f6f6f3;
+    max-width: none;
+  }
+  .sh-preview th[scope='row']::before {
+    content: 'Row ';
+  }
+  .sh-preview td {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    min-width: 0;
+    max-width: none;
+  }
+  .sh-preview td::before {
+    content: attr(data-label);
+    font-weight: 580;
+    flex: 0 0 45%;
+    white-space: normal;
+  }
+  .sh-swatch {
+    flex: none;
+  }
+}

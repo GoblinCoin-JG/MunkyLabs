@@ -13,6 +13,7 @@ export interface GameConfig {
   seed: number
   accent: string
   sky: string
+  level?: import('./levels.ts').TemplateLevel
   waypoints?: (Place & { label: string })[]
   turning?: number
   boost?: number

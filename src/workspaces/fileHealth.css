@@ -1,0 +1,122 @@
+.fh-main,
+.fh-main fieldset,
+.fh-main section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 14px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fh-main fieldset {
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.fh-main p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.fh-main small {
+  font-size: 12px;
+  color: #61615f;
+  display: block;
+}
+.fh-main svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.fh-header,
+.fh-status,
+.fh-main b,
+.fh-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fh-main details {
+  min-width: 0;
+}
+.fh-main summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--accent-text, #a13b0a);
+}
+.fh-main details small {
+  user-select: all;
+}
+.fh-header strong {
+  font-size: 15px;
+}
+.fh-status,
+.fh-error {
+  align-items: flex-start;
+  background: #fff5eb;
+  border: 1px solid #eed6bd;
+  color: #7c3808;
+  border-radius: 12px;
+  padding: 14px;
+}
+.fh-status.good {
+  color: #1a6044;
+  background: #eaf7ee;
+  border-color: #c4e4cd;
+}
+.fh-status svg {
+  margin-top: 2px;
+}
+.fh-files {
+  max-height: 260px;
+  overflow: auto;
+}
+.fh-files > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(115px, auto);
+  gap: 10px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.fh-files > div:first-child {
+  padding-top: 0;
+}
+.fh-files span {
+  text-align: right;
+}
+.fh-main section {
+  background: var(--studio-paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  gap: 8px;
+}
+.fh-actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fh-actions select {
+  min-width: 0;
+  flex: 1 1 200px;
+  max-width: 100%;
+}
+.fh-actions button {
+  white-space: normal;
+  min-height: 34px;
+  height: auto;
+}
+.fh-actions.end {
+  justify-content: flex-end;
+}
+@media (max-width: 540px) {
+  .fh-files > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fh-files span {
+    text-align: left;
+  }
+  .fh-actions button {
+    flex: 1 1 auto;
+  }
+}

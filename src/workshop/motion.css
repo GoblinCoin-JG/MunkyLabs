@@ -1,0 +1,235 @@
+.mo-confirm {
+  margin: 0 0 18px;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.mo-trigger,
+.mo-bar,
+.mo-transport,
+.mo-tools,
+.mo-picks,
+.mo-points {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.mo-trigger {
+  grid-column: 1/-1;
+}
+.gl-props > .mo-trigger {
+  margin: 10px 0;
+}
+.mo-trigger .ml-btn > svg,
+.mo-view button > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.ml-dialog.wide:has(.mo-view) {
+  width: min(1070px, 96vw);
+  max-width: 96vw;
+}
+.mo-view {
+  container: motion / inline-size;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.mo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(270px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.mo-left,
+.mo-config {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.mo-bar {
+  justify-content: space-between;
+}
+.mo-screen {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  background: #172938;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.mo-screen canvas,
+.mo-screen svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.mo-screen svg {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.mo-screen g[data-point] {
+  cursor: grab;
+}
+.mo-screen g[data-point]:active {
+  cursor: grabbing;
+}
+.mo-screen [role='alert'] {
+  position: absolute;
+  z-index: 1;
+  padding: 6px;
+  background: #fff;
+}
+.mo-transport input {
+  min-width: 60px;
+  flex: 1;
+  accent-color: var(--accent-text);
+}
+.mo-transport output {
+  width: 100px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mo-view small {
+  font-size: 12px;
+  color: #60625a;
+  line-height: 1.5;
+}
+.mo-tools,
+.mo-points {
+  gap: 6px;
+}
+.mo-view .ml-btn {
+  font-size: 12px;
+  padding-inline: 11px;
+  min-height: 34px;
+}
+.mo-config {
+  background: #f8f8f6;
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+}
+.mo-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.mo-fields label,
+.mo-fields .gs-number {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 550;
+}
+.mo-fields :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 8px;
+  font: inherit;
+  font-weight: 450;
+  background: white;
+  color: var(--ink);
+}
+.mo-fields input[aria-invalid='true'] {
+  border-color: #ba4b3f;
+}
+.mo-fields label:nth-child(odd):last-child {
+  grid-column: 1/-1;
+}
+.mo-points {
+  max-height: 160px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.mo-points button {
+  border-radius: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  background: white;
+  font-weight: 600;
+  min-width: 52px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.mo-points small {
+  display: block;
+  font-size: 11px;
+  color: inherit;
+  font-weight: 450;
+}
+.mo-view [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-text);
+  border-color: currentColor;
+}
+.mo-view [role='alert'] {
+  color: #a13c22;
+}
+.mo-picks {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 1px;
+}
+.mo-footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 15px;
+}
+@container motion (max-width:750px) {
+  .mo-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .mo-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
+  }
+  .mo-fields label:nth-child(odd):last-child {
+    grid-column: auto;
+  }
+}
+@container motion (max-width:420px) {
+  .mo-tools {
+    gap: 4px;
+  }
+  .mo-config {
+    padding: 11px;
+  }
+  .mo-view .ml-btn {
+    padding-inline: 9px;
+  }
+  .mo-picks b {
+    width: 100%;
+  }
+  .mo-transport {
+    gap: 4px;
+  }
+  .mo-transport output {
+    width: auto;
+  }
+  .mo-tools .icon-btn {
+    width: 30px;
+  }
+  .mo-footer {
+    align-items: flex-start;
+  }
+  .mo-points {
+    max-height: 122px;
+  }
+}

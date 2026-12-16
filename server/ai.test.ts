@@ -3,11 +3,15 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { localCodex, type LocalCodex } from './codex.ts'
 import { studioAPI, studioBackend } from './index.ts'
 import { askStudio, generateCartridge, localReply, type StudioRequest } from '../src/ai/index.ts'
 import { readPlan } from '../src/ai/validate.ts'
+import { readCartridge, readCartridgeRequest } from '../src/ai/cartridge.ts'
+import { sourceContext } from '../src/custom/context.ts'
+import { createProject, section } from '../src/model.ts'
 
 const example: StudioRequest = {
   project: 'Windward',
@@ -27,6 +31,17 @@ const example: StudioRequest = {
 function run(message: string) {
   return localReply({ ...example, message }).actions
 }
+
+test('game edit plans cannot supply source or change the inactive template', () => {
+  const edit = { type: 'editGame' }
+  const plan = (...actions: unknown[]) => readPlan({ reply: 'Preview a change', actions })
+  assert.deepEqual(plan(edit)?.actions, [edit])
+  assert.equal(plan({ ...edit, code: 'function frame(){}' }), undefined)
+  assert.equal(plan(edit, { type: 'game', settings: { speed: 2 } }), undefined)
+  const currentGame = 'Lantern puzzle · Tap a light'
+  assert.deepEqual(localReply({ ...example, currentGame }).actions, [])
+  assert.equal(localReply({ ...example, currentGame, message: 'Summarize my game' }).reply, currentGame)
+})
 
 test('local natural language commands support the game templates, clamp tuning and preserve names', () => {
   assert.deepEqual(run('Try a sunset sky'), [{ type: 'game', settings: { timeOfDay: 'sunset', sky: '#fab286' } }])
@@ -243,6 +258,245 @@ const program =
   'function frame(i) {return {score:0, goal:0, won:false, hint:"Try a slider", commands:[["circle",300,210,i.settings.radius,"#abc"]]}}'
 const prototypeBrief = { kind: 'game', message: 'Build a moon game', context: 'Lunar adventure' } as const
 
+test('project briefs prioritize decisions, history, tools and the active source within a valid JSON budget', () => {
+  const project = createProject('Night garden', 'Grow herbs at dusk', 'flight3d')
+  project.concept = true
+  const idea = JSON.parse(sourceContext(project))
+  assert.equal(idea.currentGame, null)
+  assert.equal(idea.concept, true)
+  assert.doesNotMatch(JSON.stringify(idea), /flight3d/)
+  project.concept = false
+  project.sections = [
+    ...Array.from({ length: 80 }, (_, i) => section('Draft ' + i, '"\n'.repeat(5000))),
+    section('Day length', 'Seven minutes', 'Approved'),
+    { ...section('Protect', 'No time pressure'), locked: true },
+  ]
+  project.messages = Array.from({ length: 50 }, (_, i) => ({
+    id: String(i),
+    role: 'user',
+    text: 'Change ' + i + ' "notes"\n'.repeat(300),
+    image: 'omitted image',
+  }))
+  project.log.unshift({ at: 47, reason: 'Saved economy settings' })
+  project.activeGameId = 'herbs'
+  project.cartridges = [
+    {
+      ...cartridgeHeader,
+      id: 'herbs',
+      kind: 'game',
+      code: program,
+      modules: [{ name: 'growth.js', code: 'let harvest = 0' }],
+    },
+    { ...cartridgeHeader, id: 'watering', kind: 'tool', code: 'unrelated tool code' },
+  ]
+  project.toolBindings = [{ toolId: 'watering', control: 'radius', gameId: 'herbs', setting: 'radius' }]
+  const raw = sourceContext(project)
+  const brief = JSON.parse(raw)
+  assert.ok(raw.length <= 20000)
+  assert.equal(brief.design[0].body, 'No time pressure')
+  assert.equal(brief.design[1].title, 'Day length')
+  assert.match(brief.discussion.at(-1).text, /^Change 49/)
+  assert.equal(brief.history[0].reason, 'Saved economy settings')
+  assert.deepEqual(brief.tools[0].linkedSettings, [['radius', 'radius']])
+  assert.deepEqual(brief.currentGame.modules, ['growth.js'])
+  assert.ok(brief.omitted.design > 0 && brief.omitted.discussion > 0)
+  assert.doesNotMatch(raw, /flight3d|omitted image|unrelated tool code|let harvest/)
+  assert.equal(project.sections[0].title, 'Draft 0')
+})
+
+test('a concept reaches chat without the hidden starter settings', async (t) => {
+  let input: unknown
+  const send = await serve(t, async (_, init) => {
+    const prompt = JSON.parse(String(init?.body))
+    input = JSON.parse(prompt.input[0].content[0].text)
+    return outputText(JSON.stringify({ reply: 'Try a first prototype', actions: [{ type: 'editGame' }] }))
+  })
+  const message = 'Make a farming prototype'
+  assert.equal((await send('chat', { ...example, message, concept: true })).status, 200)
+  assert.ok(input && typeof input === 'object' && 'concept' in input && input.concept === true)
+  assert.ok(!('game' in input))
+})
+
+test('multi-file game edits preserve untouched files, tuned controls and identity across incremental changes', async (t) => {
+  let count = 0
+  const main = 'function frame(i){return drawScene(i, moonRadius)}'
+  const render =
+    'function drawScene(i, radius){return {score:0, goal:0, won:false, hint:"Orbit", commands:[["circle",300,210,radius,"#abc"]]}}'
+  const sources = [
+    [
+      JSON.stringify({ mode: 'replace', ...cartridgeHeader }),
+      '---SOURCE---',
+      main,
+      '---FILE scene.js---',
+      render,
+      '---FILE moon.js---',
+      'const moonRadius=20;',
+    ].join('\r\n'),
+    '{"mode":"patch","id":"wrong","title":"New moon"}\n---FILE moon.js---\nconst moonRadius=40;\n---FILE dusk.js---\nlet dusk=true;',
+    JSON.stringify({ mode: 'patch', remove: ['dusk.js'], code: main.replace('moonRadius', 'i.settings.radius') }),
+  ]
+  const send = await serve(t, async () => outputText(sources[count++]))
+  const original = await (await send('cartridge', prototypeBrief)).json()
+  assert.equal(original.code, main)
+  assert.deepEqual(original.modules, [
+    { name: 'scene.js', code: render },
+    { name: 'moon.js', code: 'const moonRadius=20;' },
+  ])
+  original.controls[0].value = 7
+  const changed = await (await send('cartridge', { ...prototypeBrief, previous: original })).json()
+  assert.equal(changed.title, 'New moon')
+  assert.equal(changed.id, original.id)
+  assert.equal(changed.code, main)
+  assert.deepEqual(changed.controls, original.controls)
+  assert.deepEqual(changed.modules, [
+    original.modules[0],
+    { name: 'moon.js', code: 'const moonRadius=40;' },
+    { name: 'dusk.js', code: 'let dusk=true;' },
+  ])
+  const revised = await (await send('cartridge', { ...prototypeBrief, previous: changed })).json()
+  assert.deepEqual(revised.modules, changed.modules.slice(0, 2))
+  assert.match(revised.code, /i\.settings\.radius/)
+})
+
+test('source attachment validation accepts only bounded inline raster references and sends the image outside prompt text', async (t) => {
+  const image =
+    'data:image/webp;base64,' +
+    (await readFile(new URL('../public/art/glider.webp', import.meta.url))).toString('base64')
+  const update = { ...prototypeBrief, image }
+  for (const bad of [
+    'https://example.com/photo.png',
+    'data:image/png;base64,AAAA',
+    'data:image/svg+xml;base64,AAAA',
+    image + 'A'.repeat(7000000),
+  ])
+    assert.equal(readCartridgeRequest({ ...update, image: bad }), undefined)
+  const send = await serve(
+    t,
+    async () => {
+      throw Error('unexpected API fallback')
+    },
+    '',
+    {
+      async check() {},
+      async run(task) {
+        assert.equal(task.image, image)
+        assert.deepEqual(JSON.parse(task.text), prototypeBrief)
+        assert.match(task.instructions, /screenshot/)
+        return JSON.stringify({ ...cartridgeHeader, code: program })
+      },
+    },
+  )
+  assert.equal((await send('cartridge', update)).status, 200)
+})
+
+test('artwork stays in local snapshots, with validated names and no image data in the source context', async () => {
+  const image =
+    'data:image/webp;base64,' +
+    (await readFile(new URL('../public/art/sky.webp', import.meta.url))).toString('base64')
+  const art = { key: 'art1', title: 'Cloud backdrop' }
+  const sprite = { ...art, image }
+  const previous = { ...cartridgeHeader, id: 'moon', code: program }
+  const local = { ...previous, assets: [sprite] }
+  assert.ok(readCartridge(local)?.assets?.[0].image === image)
+  assert.equal(
+    readCartridge({ ...previous, assets: [{ ...art, image: 'https://example.com/cloud.png' }] }),
+    undefined,
+  )
+  assert.equal(readCartridge({ ...previous, assets: [sprite, sprite] }), undefined)
+  const project = createProject('Moonlit', 'Visit the clouds', 'flight2d')
+  project.activeGameId = previous.id
+  project.cartridges = [{ ...local, kind: 'game' }]
+  const context = sourceContext(project)
+  assert.deepEqual(JSON.parse(context).currentGame.sprites, [art])
+  assert.ok(!context.includes('data:image/'))
+  const request = readCartridgeRequest({
+    ...prototypeBrief,
+    sprites: [{ ...sprite, title: ' Cloud backdrop ' }],
+    previous: local,
+  })
+  assert.deepEqual(request, { ...prototypeBrief, sprites: [art], previous })
+  for (const sprites of [
+    {},
+    [art, art],
+    Array(9).fill(art),
+    [{ ...art, key: 'art0' }],
+    [{ ...art, key: 'art9' }],
+    [{ ...art, key: 'art1/../art2' }],
+    [{ ...art, title: '' }],
+    [{ ...art, title: 'x'.repeat(101) }],
+  ])
+    assert.equal(readCartridgeRequest({ ...prototypeBrief, sprites }), undefined)
+})
+
+test('Codex receives only named sprites, while model-supplied artwork is discarded on creation and revision', async (t) => {
+  const sprites = [{ key: 'art2', title: 'Lighthouse' }]
+  const assets = [{ ...sprites[0], image: 'local image bytes' }]
+  const spriteCode = program.replace(
+    '["circle",300,210,i.settings.radius,"#abc"]',
+    '["sprite","art2",300,210,80,120]',
+  )
+  const inputs: unknown[] = []
+  const send = await serve(t, async (_, init) => {
+    const prompt = JSON.parse(String(init?.body))
+    assert.match(prompt.instructions, /\["sprite",key,x,y,width,height\]/)
+    assert.equal(prompt.input[0].content.length, 1)
+    inputs.push(JSON.parse(prompt.input[0].content[0].text))
+    return outputText(
+      JSON.stringify({ ...cartridgeHeader, code: spriteCode, assets: [{ ...sprites[0], image: 'model image' }] }),
+    )
+  })
+  const first = await (await send('cartridge', { ...prototypeBrief, sprites: assets })).json()
+  assert.deepEqual(first, { ...cartridgeHeader, id: first.id, code: spriteCode })
+  const second = await (
+    await send('cartridge', { ...prototypeBrief, sprites, previous: { ...first, assets } })
+  ).json()
+  assert.deepEqual(second, first)
+  assert.deepEqual(inputs, [
+    { ...prototypeBrief, sprites },
+    { ...prototypeBrief, sprites, previous: first },
+  ])
+})
+
+test('module validation constrains identifiers, collisions and total source size including file boundaries', () => {
+  const from = (modules: unknown) => readCartridge({ ...cartridgeHeader, id: 'orbit', code: program, modules })
+  const file = (name: string, code = 'const moonRadius=2;') => ({ name, code })
+  for (const name of [
+    '../moon.js',
+    '/tmp/moon.js',
+    'C:\\moon.js',
+    'moon.js.js',
+    'Main.js',
+    'aux.js',
+    'file.html',
+    '0.js',
+    'file.js\n',
+  ]) {
+    assert.equal(from([file(name)]), undefined)
+  }
+  assert.equal(from([file('World.js'), file('world.js')]), undefined)
+  assert.equal(from(Array.from({ length: 13 }, (_, i) => file('scene' + i + '.js'))), undefined)
+  assert.equal(from([file('scene.js', 'x'.repeat(32001))]), undefined)
+  const large = Array.from({ length: 4 }, (_, i) => file('scene' + i + '.js', 'x'.repeat(32000)))
+  assert.ok(from(large.slice(0, 3)))
+  assert.equal(from(large), undefined)
+})
+
+test('invalid patches are rejected as a unit before a program can be started', async (t) => {
+  const previous = {
+    ...cartridgeHeader,
+    id: 'orbit',
+    code: program,
+    modules: [{ name: 'a.js', code: 'const moonRadius=1;' }],
+  }
+  const changes = [
+    { remove: ['unknown.js'] },
+    { modules: [{ name: 'b.js', code: 'const moonRadius=2;' }] },
+    { modules: [{ name: 'b.js', code: 'function frame(i){}' }] },
+  ]
+  const send = await serve(t, async () => outputText(JSON.stringify({ mode: 'patch', ...changes.shift() })))
+  for (let i = 0; i < 3; i++) assert.equal((await send('cartridge', { ...prototypeBrief, previous })).status, 502)
+})
+
 function outputText(text: string, status = 'completed') {
   return Response.json({ status, output: [{ type: 'message', content: [{ type: 'output_text', text }] }] })
 }
@@ -267,6 +521,10 @@ test('custom game generation gets the isolated frame API, an independent rate li
   assert.ok(payload.max_output_tokens >= 12000)
   assert.match(payload.instructions, /function frame\(i\)/)
   assert.match(payload.instructions, /Make a playable game/)
+  assert.match(payload.instructions, /Edit the current project game/)
+  assert.match(payload.instructions, /Sliders are optional/)
+  assert.match(payload.instructions, /i\.resume/)
+  assert.doesNotMatch(payload.instructions, /Provide 2.5 adjustable sliders/)
   assert.doesNotMatch(calls[0], /hidden/)
   for (let i = 0; i < 2; i++) assert.equal((await send('cartridge', prototypeBrief)).status, 200)
   assert.equal((await send('cartridge', prototypeBrief)).status, 429)
@@ -413,7 +671,7 @@ test('Codex stdio uses a ChatGPT login for visual chat and art, hides account da
   assert.equal(calls, 0)
 })
 
-test('Codex builds use the same prototype validator and reject forwarded and cross-origin requests', async (t) => {
+test('Codex source edits use the same prototype validator and reject forwarded and cross-origin requests', async (t) => {
   let calls = 0
   const send = await serve(
     t,
@@ -457,4 +715,42 @@ test('Codex refuses unexpected approval requests and stops on timeouts and cance
   const pending = codex.run({ ...task, text: 'wait' }, controller.signal)
   setTimeout(() => controller.abort(), 100)
   await assert.rejects(pending, { name: 'AbortError' })
+})
+
+test('generation declares typed editors, keeps their values on patches and restricts tool changes to a selected system', async (t) => {
+  const data = {
+    key: 'sky',
+    kind: 'fields',
+    title: 'Sky editor',
+    fields: [{ key: 'sun', label: 'Sun', type: 'toggle' }],
+    value: { sun: true },
+  }
+  const code = 'function frame(i){return {commands:[],hint:String(i.data.sky.sun)}}'
+  const prompts: string[] = []
+  const send = await serve(t, async (_, init) => {
+    const prompt = JSON.parse(String(init?.body))
+    const input = JSON.parse(prompt.input[0].content[0].text)
+    prompts.push(prompt.instructions)
+    if (input.kind === 'tool') {
+      assert.deepEqual(input.system, data)
+      return outputText(
+        JSON.stringify({ ...cartridgeHeader, code, editor: { gameId: 'fake', system: data }, systems: [data] }),
+      )
+    }
+    if (input.previous)
+      return outputText(JSON.stringify({ mode: 'patch', code: code.replace('String', 'Boolean') }))
+    return outputText(JSON.stringify({ ...cartridgeHeader, code, systems: [data] }))
+  })
+  const result = await send('cartridge', prototypeBrief)
+  assert.equal(result.status, 200)
+  const first = await result.json()
+  assert.deepEqual(first.systems, [data])
+  const patch = await (await send('cartridge', { ...prototypeBrief, previous: first })).json()
+  assert.deepEqual(patch.systems, [data])
+  assert.equal(patch.id, first.id)
+  const tool = await (await send('cartridge', { ...prototypeBrief, kind: 'tool', system: data })).json()
+  assert.equal(tool.systems, undefined)
+  assert.equal(tool.editor, undefined)
+  assert.match(prompts[0], /native project tool/)
+  assert.match(prompts[2], /return edit/)
 })

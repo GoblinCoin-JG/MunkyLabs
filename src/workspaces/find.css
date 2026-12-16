@@ -1,0 +1,138 @@
+.mf-root {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mf-root svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.mf-root .mf-input {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 9px;
+  padding: 0 14px;
+}
+.mf-input:focus-within {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.mf-root .mf-input input {
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  border: 0;
+  font-size: 15px;
+  background: none;
+  padding: 13px 0;
+}
+.mf-sub,
+.mf-keys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #62635d;
+}
+.mf-sub {
+  justify-content: space-between;
+}
+.mf-sub b,
+.mf-root button span,
+.mf-root button small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mf-sub span {
+  flex: none;
+}
+.mf-root [role='listbox'] {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(435px, 50dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.mf-root [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  border-radius: 10px;
+  padding: 9px 11px;
+  text-align: left;
+}
+.mf-root [role='option']:hover {
+  background: #f8f8f6;
+}
+.mf-root [role='option'][aria-selected='true'] {
+  background: var(--tint);
+}
+.mf-root button i,
+.mf-root button img {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 35px;
+  height: 35px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--accent-text);
+  background: #fff;
+}
+.mf-root button span {
+  font-weight: 565;
+  letter-spacing: -0.02em;
+  flex: 1;
+}
+.mf-root button small,
+.mf-root button em {
+  font-size: 12px;
+  font-weight: 450;
+  font-style: normal;
+  letter-spacing: 0;
+  color: #66675e;
+  display: block;
+}
+.mf-root button small {
+  margin-top: 3px;
+}
+.mf-root button > svg {
+  opacity: 0.4;
+}
+.mf-keys kbd {
+  font: inherit;
+  font-size: 11px;
+  color: #64655e;
+  background: #fafaf8;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 5px;
+}
+.mf-keys kbd:nth-child(n + 3) {
+  margin-left: 8px;
+}
+@media (max-width: 550px) {
+  .mf-root button em {
+    font-size: 11px;
+  }
+  .mf-root button > svg,
+  .mf-keys {
+    display: none;
+  }
+  .mf-root .mf-input input {
+    font-size: 16px;
+  }
+  .mf-root [role='option'] {
+    gap: 8px;
+    padding: 9px;
+  }
+}

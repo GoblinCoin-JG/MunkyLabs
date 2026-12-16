@@ -1,0 +1,60 @@
+.task-review {
+  background: white;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 14px;
+  padding: 14px 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  margin-bottom: 16px;
+  justify-items: start;
+}
+.tr-line,
+.tr-line :is(label, b),
+.task-review .ml-link {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 100%;
+}
+.tr-line {
+  width: 100%;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tr-line b svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.ct-root .tr-line select {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-radius: 8px;
+  max-width: 100%;
+  padding: 8px;
+}
+.ct-root .tr-line .dc-trigger {
+  margin: 0;
+}
+.tr-evidence {
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.tr-evidence [data-pass='true'] {
+  color: #15684c;
+}
+.tr-evidence [data-pass='false'] {
+  color: #a13828;
+}
+.tr-evidence label {
+  cursor: pointer;
+}
+.tr-evidence input {
+  margin: 0;
+  accent-color: var(--accent-text);
+  width: 17px;
+  height: 17px;
+}

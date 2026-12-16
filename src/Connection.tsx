@@ -82,9 +82,21 @@ export function Connection({ status, check, close }: Props) {
                 : 'MunkyLabs uses the server’s OpenAI API key. API usage may incur charges.'}
             </p>
             <p>
-              When you submit a request, OpenAI receives your prompt and relevant project context, including
-              selected references or the previous build for revisions.
+              Requests share your prompt and relevant project context with OpenAI. Chat can include selected game
+              records and world notes. Game and tool edits and playtest plans include source and editable values.
+              Local art, model and sound files are represented by names and keys. Attached images and selected
+              frames are shared as pictures.
             </p>
+            <p>
+              Design review uses text. Playtest review shares recorded states and actions, with one frame only if
+              selected. Each extra pass or separate idea uses another request.
+            </p>
+            {status.background && (
+              <p>
+                Background runs need the local server. This browser retains your request and attachments for up to
+                seven days. Completed source drafts also use the local preview cache.
+              </p>
+            )}
             {status.images === false && (
               <p>Image generation is unavailable on this connection. You can still upload references.</p>
             )}
@@ -92,7 +104,7 @@ export function Connection({ status, check, close }: Props) {
         ) : (
           <p>
             Local commands adjust game settings, tools and notes on this device. They can’t interpret images or
-            generate custom builds.
+            generate game or tool source.
           </p>
         )}
         {portableStudio && (

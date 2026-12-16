@@ -1,0 +1,237 @@
+.cm-studio,
+.cm-sidebar,
+.cm-sidebar section,
+.cm-inspector,
+.cm-inspector label,
+.cm-blank {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  align-content: start;
+  font-size: 13px;
+}
+.cm-studio {
+  gap: 16px;
+  text-align: left;
+}
+.cm-studio p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cm-studio [role='alert'] {
+  color: #cc5131;
+}
+.cm-studio small {
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--muted);
+}
+.cm-layout {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.78fr) minmax(0, 1.25fr);
+  gap: 18px;
+}
+.cm-sidebar {
+  gap: 20px;
+}
+.cm-sidebar section {
+  gap: 8px;
+}
+.cm-line,
+.cm-bottom,
+.cm-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+.cm-inspector,
+.cm-blank {
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.cm-inspector label {
+  gap: 6px;
+  font-weight: 600;
+}
+.cm-inspector input:not([type='color']),
+.cm-inspector audio {
+  width: 100%;
+  min-width: 0;
+}
+.cm-inspector input[type='color'] {
+  width: 56px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 2px;
+}
+.cm-inspector input:not([type]) {
+  border: 1px solid var(--line);
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--surface, transparent);
+  color: var(--ink);
+}
+.cm-inspector input[type='range'] {
+  accent-color: var(--accent);
+}
+.cm-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  text-align: left;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+.cm-row svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.cm-row small {
+  display: block;
+}
+.cm-row[aria-pressed='true'],
+.cm-row:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.cm-blank {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 32px;
+}
+.cm-blank svg {
+  color: var(--accent-text);
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.3;
+}
+.cm-model,
+.cm-wave {
+  display: block;
+  width: 100%;
+  background: #172c42;
+  border-radius: 8px;
+}
+.cm-model {
+  cursor: grab;
+  touch-action: none;
+}
+.cm-model:active {
+  cursor: grabbing;
+}
+.cm-model:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cm-wave {
+  padding: 10px;
+}
+.cm-bottom {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.cm-bottom .ml-link,
+.cm-bottom span {
+  margin-right: auto;
+}
+.ct-art-strip .cm-chip {
+  padding: 3px 6px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .cm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cm-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .cm-sidebar .ml-btn {
+    padding-inline: 6px;
+  }
+  .cm-sidebar .ml-btn svg {
+    display: none;
+  }
+  .cm-inspector {
+    grid-row: 1;
+  }
+}
+
+.cm-studio .cm-choose {
+  justify-self: start;
+}
+.cm-picker input[type='search'],
+.cm-picker select,
+.ct-art input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dcdcd6;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 440;
+  padding: 9px;
+  background: white;
+}
+.cm-picker input:focus-visible,
+.cm-picker select:focus-visible,
+.ct-art input[type='search']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cm-picker .cm-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  align-content: start;
+  max-height: 360px;
+  overflow: auto;
+  padding: 3px;
+}
+.cm-picker small {
+  overflow-wrap: anywhere;
+}
+.cm-picker .cm-inspector {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cm-picker .cm-inspector select {
+  min-height: 35px;
+}
+@media (max-width: 620px) {
+  .cm-picker .cm-options {
+    max-height: 145px;
+  }
+  .cm-picker .cm-inspector {
+    grid-row: auto;
+  }
+  .cm-inspector .cm-line {
+    flex-wrap: wrap;
+  }
+}
+
+.cm-related {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.cm-related summary {
+  cursor: pointer;
+}
+.cm-related ul {
+  padding-left: 18px;
+  margin: 6px 0;
+  line-height: 1.6;
+  max-height: 112px;
+  overflow: auto;
+}

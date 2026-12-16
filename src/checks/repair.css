@@ -1,0 +1,150 @@
+.pr-root,
+.pr-results article,
+.pr-trials {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pr-root small,
+.pr-root p {
+  color: #616257;
+  font-size: 13px;
+}
+.pc-root .pr-top {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pr-top strong {
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.pr-top span {
+  margin-left: auto;
+  color: var(--muted);
+}
+.pr-controls,
+.pr-progress,
+.pr-trial {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  border-radius: 14px;
+  background: #f6f6f2;
+}
+.pr-controls label {
+  display: grid;
+  gap: 5px;
+  font-weight: 580;
+  min-width: 0;
+}
+.pr-controls select,
+.pr-controls textarea {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+  padding: 9px 12px;
+  background: white;
+  border: 1px solid #dcdcd6;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 450;
+}
+.pr-controls select {
+  width: fit-content;
+}
+.pr-root summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+.pr-root pre {
+  background: white;
+  padding: 12px;
+  margin: 8px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  font:
+    12px/1.55 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pr-root .ml-btn {
+  white-space: normal;
+  max-width: 100%;
+  padding-block: 7px;
+}
+.pr-controls .ml-btn {
+  justify-self: end;
+}
+.pr-trials:empty {
+  display: none;
+}
+.pr-trials,
+.pr-sides {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+}
+.pr-trial {
+  border: 1px solid var(--line);
+  align-content: start;
+}
+.pr-progress {
+  background: var(--tint);
+}
+.pr-progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.pr-progress .ml-btn {
+  justify-self: end;
+}
+.pr-results {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pr-results article {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.pr-results small {
+  display: block;
+  font-size: 12px;
+}
+.pr-sides {
+  margin-top: 8px;
+}
+.pr-sides > div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.pr-cell b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0;
+}
+.pr-cell span {
+  font-size: 12px;
+  color: #65675d;
+}
+.pc-root.pr-root [role='alert'] {
+  color: #a13f26;
+}
+.pc-suite .pr-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--tint);
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+.pc-suite .pr-cta .ml-btn {
+  white-space: normal;
+  padding: 7px 12px;
+}

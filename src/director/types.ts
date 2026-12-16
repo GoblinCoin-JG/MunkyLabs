@@ -8,6 +8,8 @@ export type Mark = {
   points: number[]
 }
 
+export type Unlock = { mode: 'start' | 'all' | 'any'; after: string[] }
+
 export type Beat = {
   id: string
   title: string
@@ -19,6 +21,13 @@ export type Beat = {
   kind?: GameConfig['kind']
   seed?: number
   waypoint?: boolean
+  subject?: {
+    object: string
+    layout?: string
+    game: string
+    screen?: { x: number; y: number; entry?: string; cell?: { row: number; column: number } }
+  }
+  objective?: { goal: string; trigger: string; outcome: string; target: string; unlock?: Unlock }
 }
 
 export type DirectorProps = PanelProps

@@ -15,9 +15,20 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { PanelProps, StudioTool } from '../types'
-import { uid } from '../model'
+import { currentGame, uid } from '../model'
 import { mission } from '../director/types'
 import { Compare, Dialog, Picker, SavePreset, ToolEditor } from './Dialogs'
+import { Ideas } from './ToolIdeas'
+import { systemVersion } from '../book/watch'
+import { ToolCatalog } from './ToolCatalog'
+import type { AIStatus } from '../ai/types'
+import { TemplateEditor, TemplateEntry } from './TemplateEditor'
+import { levelId } from './levelDesign'
+import { activeLevel } from '../engine/levels'
+import { EditorPlans } from './EditorPlans'
+import { GameEditor } from './GameEditor'
+import { logicVersion, editorBrief, systemNames, suggestions, addEditorBrief, behaviorSuggestion } from './systems'
+import { systemSummary, systemLimit } from '../engine/cartridge/systems'
 import { Preview } from './Preview'
 import { Controls } from './Controls'
 import {
@@ -35,8 +46,21 @@ import type { Tuning } from './tools'
 import './workshop.css'
 
 interface Props extends PanelProps {
+  status: AIStatus
+  connect: () => void
   initialTool?: string
+  initialObject?: string
   onSelect?: (id: string) => void
+  visualTool: (
+    id: string,
+    prompt?: string,
+    image?: string,
+    systemKey?: string,
+    proposal?: string,
+    inputs?: string[],
+  ) => void
+  editGame: (prompt: string) => void
+  preparePlan: (prompt: string, key: string) => void
 }
 
 type Popup = 'pick' | 'new' | 'edit' | 'remove' | 'save' | 'library' | 'compare' | 'removePreset' | 'forget'
@@ -54,10 +78,207 @@ const headings: Record<Popup, string> = {
 }
 
 export function Workshop(props: Props) {
+  const game = currentGame(props.project)
+  if (props.project.concept)
+    return (
+      <div className="ws-root">
+        <div className="ws-content">
+          <EditorPlans key={props.project.id} {...props} prepare={props.preparePlan} />
+          <VisualTools {...props} />
+          <section className="ws-tools">
+            <h3>Plan your first prototype</h3>
+            <p>
+              Explore an idea with a custom tool now. Once you build your game, you can connect its controls to the
+              tool.
+            </p>
+            <button className="ws-btn" onClick={() => props.navigate('play')}>
+              <ArrowUpRight /> Open game brief
+            </button>
+          </section>
+        </div>
+      </div>
+    )
+  const system = game?.systems?.find((s) => 'system/' + s.key === props.initialTool)
+  if (game && system)
+    return (
+      <GameEditor
+        {...props}
+        game={game}
+        system={system}
+        back={() => props.navigate('tools')}
+        create={() => props.visualTool('new-tool', editorBrief(game, system), undefined, system.key)}
+      />
+    )
+  if (game)
+    return (
+      <div className="ws-root">
+        <div className="ws-content">
+          {!!game.systems?.length && (
+            <section className="ws-tools">
+              <h3>Editors for {game.title}</h3>
+              <small>Change the game data and test it before applying.</small>
+              <div className="gs-suggestions">
+                {game.systems.map((s) => (
+                  <button key={s.key} onClick={() => props.navigate('tools', 'system/' + s.key)}>
+                    <span>
+                      {systemNames[s.kind]} <ArrowUpRight />
+                    </span>
+                    <strong>{s.title}</strong>
+                    <small>{systemSummary(s)}</small>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          <VisualTools
+            {...props}
+            ideas={
+              <Ideas
+                key={[game.id, logicVersion(game), ...(game.systems || []).map(systemVersion)].join('/')}
+                game={game}
+                project={props.project}
+                update={props.update}
+                connected={props.status.available}
+                connect={props.connect}
+                prepare={(idea, brief) => {
+                  if (idea.type === 'editor') props.editGame(brief)
+                  else
+                    props.visualTool(
+                      'new-tool',
+                      brief,
+                      undefined,
+                      brief ? idea.system : undefined,
+                      undefined,
+                      brief ? idea.inputs : undefined,
+                    )
+                }}
+              />
+            }
+          />
+          <EditorPlans key={props.project.id} {...props} prepare={props.preparePlan} />
+          {(game.systems?.length || 0) < systemLimit && (
+            <section className="ws-tools">
+              <h3>Add a game editor</h3>
+              <small>
+                Choose a starting point to prepare a Codex request. Applying the game revision adds its editor to
+                Project tools.
+              </small>
+              <div className="gs-suggestions">
+                {[
+                  ...suggestions(game),
+                  ...(!game.systems?.some((s) => s.kind === 'behavior') ? [behaviorSuggestion(game)] : []),
+                ].map((item) => (
+                  <button key={item.name} onClick={() => props.editGame(addEditorBrief(game, item))}>
+                    <span>
+                      {systemNames[item.kind]} <ArrowUpRight />
+                    </span>
+                    <strong>{item.name}</strong>
+                    <small>{item.detail}</small>
+                  </button>
+                ))}
+                <button
+                  onClick={() =>
+                    props.editGame(
+                      'Add an editor to ' +
+                        game.title +
+                        '. Connect its editable data to actual gameplay and preserve the rest of the game. I want to edit ',
+                    )
+                  }
+                >
+                  <span>
+                    Custom <Sparkles />
+                  </span>
+                  <strong>Describe your own</strong>
+                  <small>Choose the part of the game you want to edit visually.</small>
+                </button>
+              </div>
+            </section>
+          )}
+          <section className="ws-tools">
+            <h3>{game.title}</h3>
+            <p>{game.description}</p>
+            {!!game.controls.length && (
+              <p>Adjustable settings include {game.controls.map((c) => c.label).join(', ')}.</p>
+            )}
+            <div className="ws-row">
+              <button className="ws-btn" onClick={() => props.navigate('play')}>
+                <SlidersHorizontal /> Playtest & tune game
+              </button>
+              {!!game.controls.length && (
+                <button
+                  className="ws-btn"
+                  onClick={() =>
+                    props.visualTool(
+                      'new-tool',
+                      'Design a visual tuning tool for ' +
+                        game.title +
+                        '. Show how changing these settings affects play. Match the key, range, step and current value of each control so I can connect the tool to the game.\n' +
+                        game.controls
+                          .map(
+                            (c) =>
+                              c.label +
+                              ' (' +
+                              c.key +
+                              '), range ' +
+                              c.min +
+                              ' to ' +
+                              c.max +
+                              ', step ' +
+                              c.step +
+                              ', current ' +
+                              c.value,
+                          )
+                          .join('\n'),
+                    )
+                  }
+                >
+                  <Sparkles /> Design a matching tool
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+      </div>
+    )
+  if (props.initialTool === levelId(props.project.game.kind)) return <TemplateEditor {...props} />
   return <Workspace {...props} key={props.project.id + props.project.game.kind} />
 }
 
-function Workspace({ project, update, navigate, ask, initialTool: requested, onSelect }: Props) {
+function VisualTools({
+  project,
+  visualTool,
+  ideas,
+}: Pick<Props, 'project' | 'visualTool'> & { ideas?: React.ReactNode }) {
+  return (
+    <section className="ws-tools">
+      <div className="ws-row">
+        <div>
+          <h3>Custom tools</h3>
+          <small>Design a visual editor or simulation for {project.name} with Codex.</small>
+        </div>
+        {ideas}
+        <button className="ws-btn ws-primary" onClick={() => visualTool('new-tool')}>
+          <Sparkles /> New custom tool
+        </button>
+      </div>
+      <ToolCatalog project={project} open={visualTool} />
+    </section>
+  )
+}
+
+function Workspace({
+  project,
+  update,
+  navigate,
+  ask,
+  initialTool: requested,
+  onSelect,
+  visualTool,
+  preparePlan,
+  status,
+  connect,
+  jump,
+}: Props) {
   const [selection, setSelection] = useState(requested)
   useEffect(() => {
     if (requested !== 'create-tool') setSelection(requested)
@@ -172,6 +393,17 @@ function Workspace({ project, update, navigate, ask, initialTool: requested, onS
   return (
     <div className="ws-root">
       <div className="ws-content">
+        <TemplateEntry project={project} navigate={navigate} />
+        <VisualTools project={project} visualTool={visualTool} />
+        <EditorPlans
+          project={project}
+          update={update}
+          jump={jump}
+          navigate={navigate}
+          prepare={preparePlan}
+          status={status}
+          connect={connect}
+        />
         <header className="ws-bar">
           <button className="ws-title" title="Choose tool" onClick={() => setPopup('pick')}>
             <span className="ws-symbol">
@@ -187,10 +419,17 @@ function Workspace({ project, update, navigate, ask, initialTool: requested, onS
             </button>
             <button className="ws-btn" onClick={() => setPopup('new')}>
               <Plus />
-              New tool
+              New tuning tool
             </button>
           </div>
         </header>
+        {base.level?.kind === base.kind && (
+          <p className="ld-alert">
+            {activeLevel(preview)
+              ? 'This preview uses your custom level. The seed still controls the scenery.'
+              : 'This size uses a generated level. Your custom layout returns at its saved size.'}
+          </p>
+        )}
         <div className="ws-grid">
           <div className="ws-game">
             <Preview
@@ -205,10 +444,10 @@ function Workspace({ project, update, navigate, ask, initialTool: requested, onS
             <div className="ws-under">
               <button
                 className="ws-link"
-                onClick={() => ask('Build a custom tool for ' + project.name + ' to experiment with ')}
+                onClick={() => ask('Create a tuning tool for ' + project.name + ' to experiment with ')}
               >
                 <Sparkles />
-                Design with Codex
+                Ask Codex to tune
               </button>
               <button
                 className="ws-link"
@@ -383,6 +622,11 @@ function Workspace({ project, update, navigate, ask, initialTool: requested, onS
                 </button>
               </footer>
             </>
+          )}
+          {popup === 'new' && (
+            <button className="ws-btn" onClick={() => visualTool('new-tool')}>
+              <Sparkles /> New custom tool
+            </button>
           )}
           {(popup === 'new' || popup === 'edit') && (
             <ToolEditor

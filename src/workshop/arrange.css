@@ -1,0 +1,200 @@
+.ml-dialog.wide:has(.gl-arrange) {
+  width: min(1000px, 96vw);
+}
+.gl-layout .gs-bar {
+  flex-wrap: wrap;
+}
+.gl-arrange {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  font-size: 13px;
+  container: arrangement / inline-size;
+}
+.gl-modes {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f3f3ee;
+}
+.gl-modes button {
+  padding: 9px 4px;
+  border-radius: 9px;
+  font-weight: 580;
+  color: #64655f;
+}
+.gl-modes button:hover {
+  background: #ffffffa6;
+}
+.gl-modes button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--paper);
+  box-shadow: 0 1px 5px #16180615;
+}
+.gl-arrange-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(297px, 0.7fr);
+  align-items: start;
+  gap: 24px;
+}
+.gl-arrange-options,
+.gl-arrange-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+}
+.gl-arrange-view {
+  gap: 9px;
+}
+.gl-arrange-view canvas {
+  display: block;
+  border-radius: 12px;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.gl-arrange-view canvas:active {
+  cursor: grabbing;
+}
+.gl-arrange-line,
+.gl-arrange-fields,
+.gl-arrange-list label {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+.gl-arrange-line,
+.gl-arrange-fields,
+.gl-arrange .ml-actions {
+  flex-wrap: wrap;
+}
+.gl-arrange .ml-actions {
+  margin: 0;
+}
+.gl-arrange .ml-actions .ml-btn:first-child {
+  margin-right: auto;
+}
+.gl-arrange-fields {
+  align-items: flex-end;
+}
+.gl-arrange-options label:not(.gl-arrange-line) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  flex: 1 1 72px;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.gl-arrange input:not([type='checkbox'], [type='color']),
+.gl-arrange select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 9px;
+  border: 1px solid #dcdcd6;
+  background: white;
+  border-radius: 8px;
+  font-weight: 450;
+  font-size: 13px;
+}
+.gl-arrange input:focus-visible,
+.gl-arrange select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.gl-arrange input[type='checkbox'] {
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+.gl-arrange input[type='color'] {
+  padding: 2px;
+  height: 32px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.gl-arrange-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  max-height: 135px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 5px;
+}
+.gl-arrange-list label {
+  cursor: pointer;
+  padding: 7px;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+  font-weight: 540;
+}
+.gl-arrange-list label:hover {
+  background: #f7f7f4;
+}
+.gl-arrange-list label:has(:checked) {
+  background: var(--tint);
+}
+.gl-arrange-list i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.gl-arrange small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  font-weight: 440;
+  color: #66675f;
+}
+.gl-arrange .gl-count,
+.gl-arrange [role='alert'] {
+  padding: 11px 14px;
+  font-size: 13px;
+  background: #f5f6f1;
+  border-radius: 10px;
+}
+.gl-arrange .gl-count strong,
+.gl-arrange [role='alert'] {
+  color: #94461d;
+}
+.gl-arrange [role='alert'] {
+  background: #fff3e9;
+}
+@container arrangement (max-width:690px) {
+  .gl-arrange-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .gl-arrange-list {
+    max-height: 118px;
+  }
+}
+@container arrangement (max-width:440px) {
+  .gl-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-size: 12px;
+  }
+  .gl-arrange-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gl-arrange .ml-actions .primary {
+    flex-basis: 100%;
+  }
+  .gl-arrange select,
+  .gl-arrange input[type='number'] {
+    padding-inline: 6px;
+  }
+}

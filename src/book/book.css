@@ -418,15 +418,17 @@
 }
 .gd-specs {
   margin: 20px 0 !important;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
   border-radius: 11px;
   overflow: hidden;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
 }
 .gd-specs div {
+  flex: 1 1 145px;
+  min-width: 0;
   background: var(--paper);
   padding: 14px 16px;
 }
@@ -447,8 +449,49 @@
   vertical-align: -1px;
   box-shadow: inset 0 0 0 1px #0001;
 }
-.gd-beats {
+.gd-book .gd-brief {
+  margin: 16px 0;
+}
+.gd-artwork {
+  margin: 16px 0 20px;
+}
+.gd-artwork > div {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 14px;
+}
+.gd-artwork figure img {
+  display: block;
+  width: 100%;
+  height: 96px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--gd-faint);
+}
+.gd-artwork figcaption {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.gd-artwork code {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 3px;
+}
+.gd-book .gd-beats {
   margin: 40px 0 16px;
+}
+.gd-decision {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.gd-decision small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.gd-book .gd-decision p {
+  margin-top: 10px;
 }
 .gd-beat {
   display: flex;
@@ -564,7 +607,7 @@
   color: var(--gd-copy);
   width: fit-content;
 }
-.gd-pin[open] summary svg {
+.gd-pin[open] summary svg:last-child {
   transform: rotate(180deg);
 }
 .gd-pin summary img,
@@ -615,8 +658,8 @@
   .gd-body {
     padding-inline: 22px;
   }
-  .gd-specs {
-    grid-template-columns: repeat(2, 1fr);
+  .gd-specs div {
+    flex-basis: calc(50% - 1px);
   }
 }
 @container book (max-width:480px) {
@@ -657,4 +700,33 @@
   .gd-ask {
     margin-left: -6px;
   }
+}
+
+.gd-editors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 14px 0;
+}
+.gd-editors .gd-outline {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.gd-summary,
+.gd-changes {
+  display: block;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+}
+.gd-changes {
+  padding-left: 17px;
+}
+.gd-event > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

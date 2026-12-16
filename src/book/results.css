@@ -1,0 +1,173 @@
+.ct-editor > .dc-trigger {
+  margin-bottom: 14px;
+}
+.dc-records,
+.dc-result,
+.dc-rows,
+.dc-test {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dc-records {
+  margin: 16px 0 14px var(--indent, 0);
+}
+.dc-records .dc-record,
+.dc-test {
+  display: grid;
+  gap: 6px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gd-chapter .dc-records .dc-record {
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ink);
+  height: auto;
+  width: 100%;
+  justify-content: stretch;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+}
+.dc-records .dc-record strong {
+  font-weight: 620;
+}
+.dc-records .dc-record svg {
+  color: var(--gd-mark);
+}
+.dc-records .dc-record:hover {
+  border-color: var(--accent);
+}
+.dc-record div,
+.dc-status,
+.dc-state {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.dc-record strong,
+.dc-status strong {
+  margin-right: auto;
+}
+.dc-record small,
+.dc-test small,
+.dc-status span,
+.dc-state span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #61645e;
+}
+.dc-record small,
+.dc-test small {
+  display: block;
+  min-width: 0;
+}
+.dc-rows {
+  max-height: 48dvh;
+  overflow: auto;
+  padding: 3px;
+}
+.dc-result {
+  gap: 14px;
+  text-align: left;
+}
+.dc-result :is(p, small, span, strong) {
+  overflow-wrap: anywhere;
+}
+.dc-result .dc-status progress {
+  accent-color: var(--accent);
+  flex: 1 1 100%;
+  min-width: 0;
+  width: 100%;
+  height: 7px;
+}
+.dc-result .ml-actions {
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.dc-result .ml-actions button:first-child {
+  margin-right: auto;
+}
+.dc-state b,
+.dc-record b {
+  font-size: 12px;
+  font-weight: 620;
+}
+.dc-state svg {
+  margin-right: 5px;
+  width: 15px;
+  height: 15px;
+}
+.dc-record b[data-result] {
+  border-radius: 6px;
+  padding: 2px 7px;
+  background: color-mix(in srgb, currentColor 7%, var(--paper));
+}
+.dc-record b[data-result='pass'],
+.dc-state b[data-result='pass'] {
+  color: #157452;
+}
+.dc-record b[data-result='fail'],
+.dc-state b[data-result='fail'],
+.dc-result [role='alert'] {
+  color: #aa321f;
+}
+.dc-record b[data-result='review'],
+.dc-state b[data-result='review'] {
+  color: #78501c;
+}
+.dc-test > span {
+  font-weight: 520;
+}
+.dc-state {
+  padding-top: 7px;
+  margin-top: 3px;
+  border-top: 1px solid var(--line);
+}
+.dc-state span {
+  flex: 1 1 160px;
+}
+.gd-modal .gd-link-editor .dc-targets button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dc-result .ml-actions .ml-btn {
+  height: auto;
+  min-height: 35px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+}
+.dc-result .ml-actions .ml-btn.primary {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.dc-result .ml-btn svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 560px) {
+  .dc-result .ml-actions .ml-btn {
+    flex: 1 1 110px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .dc-records .dc-record,
+  .dc-test {
+    padding: 10px;
+  }
+  .dc-rows {
+    max-height: 40dvh;
+  }
+}

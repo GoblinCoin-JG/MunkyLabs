@@ -1,3 +1,4 @@
+import { puzzleWidth } from '../engine/levels.ts'
 import type { GameKind, GameSettings, ToolKey } from '../ai/types'
 import type { StudioTool } from '../types'
 
@@ -40,9 +41,7 @@ export function valueOf(key: ToolKey, game: Tuning) {
   return game[key] ?? (key === 'timeOfDay' ? 'day' : key === 'collectible' ? 'letter' : 1)
 }
 
-export function gridSize(goal: number) {
-  return Math.max(2, Math.floor(Math.sqrt(goal)))
-}
+export const gridSize = puzzleWidth
 
 export function describe(k: ToolKey, value: number | string, kind: GameKind) {
   if (k === 'goal' && kind === 'puzzle') {

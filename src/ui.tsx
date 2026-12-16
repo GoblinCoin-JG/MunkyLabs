@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode, type ButtonHTMLAttributes } from 'react'
+import { useDialog } from './navigation'
+import type { ReactNode, ButtonHTMLAttributes } from 'react'
 import { X } from 'lucide-react'
 export function Icon({
   title,
@@ -19,14 +20,11 @@ export function Modal({
   wide = false,
 }: {
   title: string
-  close: () => void
+  close?: () => void
   children: ReactNode
   wide?: boolean
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    ref.current?.showModal()
-  }, [])
+  const ref = useDialog()
   return (
     <dialog
       aria-label={title}
@@ -34,18 +32,21 @@ export function Modal({
       className={'ml-dialog' + (wide ? ' wide' : '')}
       onCancel={(e) => {
         e.preventDefault()
-        close()
+        e.stopPropagation()
+        close?.()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (e.target === ref.current) close?.()
       }}
     >
       <div className="ml-inner">
         <div className="ml-heading">
           <h2>{title}</h2>
-          <Icon title="Close" onClick={close}>
-            <X />
-          </Icon>
+          {close && (
+            <Icon title="Close" onClick={close}>
+              <X />
+            </Icon>
+          )}
         </div>
         {children}
       </div>

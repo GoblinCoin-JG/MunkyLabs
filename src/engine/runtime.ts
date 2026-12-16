@@ -1,4 +1,5 @@
 import type { GameConfig, GameStatus, Controller, World } from './types'
+import { readLevel } from './levels'
 import { clamp } from './types'
 import { flight } from './flight'
 import { flatGame } from './flat'
@@ -17,6 +18,8 @@ function sanitize(c: GameConfig) {
     c[key] = clamp(Number(c[key]) || 1, 0.3, 3)
   c.goal = clamp(Math.round(c.goal) || 5, 1, 30)
   c.seed = c.seed | 0
+  if (c.level && !readLevel(c.level))
+    throw Error('The saved level cannot be played. Review the design in Tool workshop.')
   if (!/^#[\da-f]{3}([\da-f]{3})?$/i.test(c.sky)) c.sky = '#77c9e6'
   if (!/^#[\da-f]{3}([\da-f]{3})?$/i.test(c.accent)) c.accent = '#fa5d35'
 }

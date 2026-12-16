@@ -1,0 +1,267 @@
+.ml-dialog.wide:has(.mp-root) {
+  width: min(962px, 96vw);
+}
+.mp-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(224px, 30%);
+  gap: 18px 24px;
+  align-items: start;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mp-root small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #64645f;
+}
+.mp-preview,
+.mp-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.mp-controls {
+  gap: 14px;
+}
+.mp-controls > label:not(.mp-diagonal),
+.mp-seed label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 560;
+}
+.mp-controls select,
+.mp-controls input[type='number'] {
+  max-width: 100%;
+  width: 100%;
+  border: 1px solid #ddded8;
+  padding: 8px;
+  border-radius: 8px;
+  min-width: 0;
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 450;
+}
+.mp-controls input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0;
+}
+.mp-controls input {
+  accent-color: var(--accent);
+}
+.mp-controls i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  flex: none;
+  box-shadow: inset 0 0 0 1px #15171425;
+}
+.mp-tile,
+.mp-controls fieldset label,
+.mp-diagonal,
+.mp-seed,
+.mp-actions,
+.mp-repair {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+.mp-controls fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  gap: 8px 15px;
+  flex-wrap: wrap;
+}
+.mp-controls legend {
+  font-size: 13px;
+  font-weight: 560;
+  margin-bottom: 9px;
+  padding: 0;
+}
+.mp-controls input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0;
+}
+.mp-seed {
+  align-items: flex-end;
+}
+.mp-markers > b,
+.mp-markers button b {
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #162634;
+  color: white;
+  font-size: 11px;
+  width: 20px;
+  height: 20px;
+}
+.mp-markers small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.mp-board {
+  display: grid;
+  place-items: center;
+  min-height: 156px;
+  border-radius: 14px;
+  background: #edefea;
+  overflow: hidden;
+  padding: 14px;
+}
+.mp-grid {
+  display: block;
+  cursor: crosshair;
+  line-height: 0;
+  border-radius: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mp-grid:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+.mp-grid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mp-summary {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 6px;
+}
+.mp-summary div {
+  display: grid;
+  gap: 4px;
+  background: #f6f7f4;
+  border-radius: 10px;
+  padding: 12px;
+  align-content: start;
+}
+.mp-summary span,
+.mp-repair span {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #61625e;
+}
+.mp-summary strong {
+  font-size: 16px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.mp-repair {
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.mp-repair span {
+  flex: 1 1 160px;
+}
+.mp-actions {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  justify-content: flex-end;
+}
+.mp-actions span {
+  margin-right: auto;
+  color: #64645f;
+}
+@media (max-width: 780px) {
+  .mp-root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mp-board {
+    padding: 7px;
+  }
+  .mp-controls {
+    grid-template-columns: repeat(auto-fit, minmax(min(192px, 100%), 1fr));
+    align-items: start;
+  }
+  .mp-summary div {
+    padding: 9px;
+  }
+  .mp-summary strong {
+    font-size: 14px;
+  }
+  .mp-actions span {
+    width: 100%;
+  }
+}
+@media (max-width: 400px) {
+  .mp-summary {
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 3px;
+  }
+  .mp-summary span {
+    font-size: 11px;
+  }
+  .mp-summary div {
+    padding: 8px 5px;
+  }
+  .mp-actions .ml-btn,
+  .mp-seed .ml-btn,
+  .mp-markers .ml-btn {
+    padding: 0 8px;
+  }
+  .mp-markers small {
+    margin-left: 0;
+  }
+}
+
+.mp-replay {
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  border-radius: 10px;
+}
+.mp-replay summary {
+  color: var(--accent-text);
+  font-weight: 580;
+  cursor: pointer;
+  line-height: 1.45;
+}
+.mp-replay summary svg {
+  vertical-align: middle;
+  margin: 0 6px 1px;
+}
+.mp-replay > div {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mp-replay label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.mp-replay input[type='number'] {
+  width: 72px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.mp-replay input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+  flex: none;
+}
+.mp-replay button {
+  white-space: normal;
+}

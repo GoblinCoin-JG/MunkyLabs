@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useDialog } from '../navigation'
+import { useState, type ReactNode } from 'react'
 import { Check, Plus, Trash2, X, SlidersHorizontal, Library, ChevronRight } from 'lucide-react'
 import type { StudioTool } from '../types'
 import { uid } from '../model'
@@ -7,12 +8,7 @@ import { adaptTool, describe, name, supported, valueOf } from './tools'
 import type { Tuning } from './tools'
 
 export function Dialog({ heading, close, children }: { heading: string; close: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const el = ref.current!
-    el.showModal()
-    return () => el.close()
-  }, [])
+  const ref = useDialog()
   return (
     <dialog
       ref={ref}

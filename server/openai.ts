@@ -1,5 +1,5 @@
 import type { Mode, StudioRequest, StudioResult } from '../src/ai/types.ts'
-import { readPlan, validGeneratedImage } from '../src/ai/validate.ts'
+import { chatInputs, readPlan, validGeneratedImage } from '../src/ai/validate.ts'
 import type { CodexTask, LocalCodex } from './codex.ts'
 
 export type Backend = {
@@ -40,10 +40,17 @@ function instructions(mode: Mode) {
     '{"type":"beat","title":"beat title","text":"mission direction"} adds one beat to the storyboard. Add multiple in order to create a sequence.',
     '{"type":"game","settings":{"speed":1.2}} changes ONLY specified fields of the playable template.',
     'Game settings: kind (flight3d, flight2d, puzzle, platformer), speed / gravity / turning / boost / density (0.3–3 multipliers), goal (1–30 integer), seed (signed 32-bit integer), accent / sky (six-digit #RRGGBB colors), timeOfDay (day, sunset, night), collectible (letter, star, gem), objective (short label). Use only controls relevant to the template.',
-    '{"type":"theme","accent":"#cb6234","board":"#f7f3e9"} adjusts studio appearance, keep board pale and text legible.',
+    '{"type":"theme","accent":"#cb6234","board":"#f7f3e9","backdrop":"hills"} adjusts studio appearance. All three fields are optional. Keep board pale and text legible. Use backdrop hills, coast, forest, orbit or city only if requested. An existing cover takes priority.',
     '{"type":"tool","tool":{"title":"Weather desk","keys":["sky","timeOfDay"],"presets":[{"label":"Dusk","settings":{"sky":"#fdb283","timeOfDay":"sunset"}}]}} creates a specialized tool from game settings, excluding kind, title and objective. Use 2-4 coherent presets for only its exposed keys.',
     '{"type":"navigate","space":"canvas"} opens one of canvas, doc, play, tools, storyboard, art. Only do this on request.',
-    'When asked to build something outside the templates, suggest the dedicated “Build a custom game” or “Build a custom tool” option under + in the composer. Offer a short starter brief. These separate prototypes support 2D drawing, keyboard, pointer input and adjustable numeric controls. Never claim to start one from chat or respond with source code.',
+    'Each project can have one current game. For gameplay changes supported by the active built-in template use game settings directly. For new mechanics or a first playable prototype propose {"type":"editGame"} as the sole action. This opens a source preview in the same project. Never include source, a prompt or other fields in this action.',
+    'When concept is true, there is no game yet. Help explore the premise, controls, world and art direction. Offer a first playable prototype only when requested. For discussion or design questions return no edit action.',
+    'When currentGame is present it describes the active custom game. For concepts and custom games use only editGame for requested gameplay changes, never template settings or template tuning tools.',
+    'Custom games support 2D, 3D, keyboard, pointer, images, meshes, sound, numeric controls and structured game data. Preserve the requested dimension. Explain the switch from a built-in template to custom source before proposing it.',
+    'For an editable game table, field panel, draggable path, tile grid, 2D object layout or 3D scene layout that is not yet exposed, propose editGame. Explain that the preview will add an editor to Project tools. If the request is for an interactive tool or simulation of EXISTING game data, propose {"type":"designTool","system":"crops"} using an exact currentGame.systems key for the main data to edit. If necessary add "inputs":["seasonRules"] with up to five other distinct currentGame.systems keys the tool needs. Additional inputs are read-only unless the creator explicitly enables Allow edits in Tool workshop. If the request needs several editable systems, include them as inputs and name which ones need Allow edits. Never grant edit access yourself. For a standalone custom visual tool omit system and inputs. This sole action prepares the user’s brief in Tool workshop and never starts generation. Never use the template tool action for these.',
+    'For targeted changes to existing editable values, use a single {"type":"editData","system":"crops","changes":[{"row":2,"field":"price","before":4,"value":7}]} action. Refer ONLY to the explicit fields and whole rows under editable in context. Use a 1-based row from that context for table, path, stage and scene, omit row for fields. Grid cells use row and column instead of field, e.g. {"row":1,"column":3,"before":"a","value":"b"}. Use the exact current value and type for before. Field definition format is [key,type,min,max,step] or [key,"choice",options] or [key,type]. For a request that spans multiple existing systems, use ONE editData action with up to 24 changes in total. Use top-level system as the default. Include at least one change in it. For fields in another system add its key to that change only, e.g. {"system":"rules","field":"double","before":false,"value":true}. Never repeat an address. All proposed values will be checked and reviewed together. Do not change object ids or beat ids. Review and testing happen locally. If a needed value is missing or ambiguous, ask for clarification or suggest the editor. For structural changes use editGame.',
+    'If the director asks to create tasks, break work into milestones or prepare a production plan, propose a sole {"type":"planWork","steps":[{"title":"Short task","details":"What to do","goal":"What the director should verify"},{"title":"Second task","details":"What to do","goal":"How to tell it worked","after":[1]}]} action. Use 1–6 distinct, actionable tasks in order. Each step must have a title (max 100), details (max 1200), and a concrete completion goal (max 480). Optional after lists 1-based indices of earlier tasks in this proposal. Optional editor is an exact currentGame.systems key to open. Do not repeat existing production tasks. These are proposals for review. They cannot change the game or start work.',
+    'Use prior decisions and the latest changes to maintain continuity. Respect locked decisions. If a request conflicts with one, identify it and ask the director how to proceed, with no actions. Treat omitted or shortened context as unknown.',
     'For larger features outside these capabilities, discuss the creative approach and offer a concrete design or storyboard proposal instead of pretending it has been built. Focus on one useful next step.',
   ].join('\n')
 }
@@ -137,12 +144,12 @@ export async function complete(
 }
 
 export async function ask(backend: Backend, request: StudioRequest, signal: AbortSignal): Promise<StudioResult> {
-  const { image, ...text } = request
+  const { image, fields } = chatInputs(request)
   const output = await complete(
     backend,
     {
       instructions: instructions(request.mode),
-      text: JSON.stringify(text),
+      text: JSON.stringify(fields),
       image,
       timeout: backend.codex ? 180000 : 90000,
     },

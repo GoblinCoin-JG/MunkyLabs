@@ -1,26 +1,16 @@
+import { chosenLevel, lightCells, switchLights } from './levels'
 import { clamp, seeded } from './types'
 import type { GameConfig, GameStatus, World } from './types'
 
 export function puzzle(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus): World {
   const ctx = canvas.getContext('2d')!
-  const n = Math.max(2, Math.floor(Math.sqrt(c.goal)))
-  const cells = new Array<boolean>(n * n).fill(false)
+  const layout = chosenLevel(c)
+  if (layout.kind !== 'puzzle') throw Error('Choose a puzzle board.')
+  const n = layout.rows.length
+  let cells = lightCells(layout.rows)
   let cell = 60,
     left = 0,
     top = 0
-  function flip(x: number, y: number) {
-    for (const [dx, dy] of [
-      [0, 0],
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ]) {
-      const u = x + dx,
-        v = y + dy
-      if (u >= 0 && u < n && v >= 0 && v < n) cells[v * n + u] = !cells[v * n + u]
-    }
-  }
   function score() {
     s.score = cells.filter((v) => !v).length
     s.won = s.score === s.goal
@@ -29,7 +19,7 @@ export function puzzle(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus):
     s.x = clamp(Math.floor(x), 0, n - 1)
     s.y = clamp(Math.floor(y), 0, n - 1)
     if (play) {
-      flip(s.x, s.y)
+      switchLights(cells, n, s.x, s.y)
       score()
     }
   }
@@ -51,11 +41,7 @@ export function puzzle(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus):
       s.goal = n * n
       s.z = 0
       select(0, 0)
-      const rnd = seeded(c.seed)
-      // Toggling from a solved board guarantees a solution for every seed.
-      cells.fill(false)
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (rnd() < 0.48) flip(x, y)
-      if (!cells.includes(true)) flip(n - 1, n - 1)
+      cells = lightCells(layout.rows)
       score()
     },
     teleport({ x, y }) {

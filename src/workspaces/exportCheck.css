@@ -1,0 +1,111 @@
+.ec-root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.ec-head,
+.ec-actions,
+.ec-head span,
+.ec-pending {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.ec-head {
+  justify-content: space-between;
+}
+.ec-head strong {
+  font-size: 17px;
+  letter-spacing: -0.035em;
+}
+.ec-head span {
+  font-size: 13px;
+  font-weight: 560;
+}
+.ec-root article {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.ec-root article span {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: min(100%, 146px);
+}
+.ec-root article small,
+.ec-root p {
+  font-size: 13px;
+  color: #64645e;
+  line-height: 1.48;
+}
+.ec-root svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ec-good {
+  color: #24724e;
+}
+.ec-warn {
+  color: #ad3e26;
+}
+.ec-pending {
+  flex-wrap: nowrap;
+  text-align: left;
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 9px;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.ec-root section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.ec-root section > strong {
+  font-size: 15px;
+}
+.ec-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.ec-actions button:first-child {
+  margin-right: auto;
+}
+.ec-root canvas {
+  position: fixed;
+  left: -1200px;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  pointer-events: none;
+}
+.ec-root svg.lucide-loader-circle {
+  animation: ec-spin 0.9s linear infinite;
+}
+@keyframes ec-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 480px) {
+  .ec-root article {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ec-root article button {
+    margin-left: 25px;
+  }
+  .ec-actions button {
+    white-space: normal;
+  }
+}

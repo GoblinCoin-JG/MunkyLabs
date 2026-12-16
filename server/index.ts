@@ -7,7 +7,14 @@ import { readRequest } from '../src/ai/validate.ts'
 import { readCartridgeRequest } from '../src/ai/cartridge.ts'
 import { ask, Failure, illustrate, type Backend } from './openai.ts'
 import { localCodex } from './codex.ts'
+import { proposeFeel } from './feel.ts'
+import { draftEditor } from './editorDraft.ts'
+import { proposeIdeas } from './ideas.ts'
+import { reviewDesign } from './design.ts'
+import { proposeCheck } from './checks.ts'
 import { makeCartridge } from './cartridge.ts'
+import { Generations } from './generations.ts'
+import { isTicket, validCount, validIdeas } from '../src/ai/passes.ts'
 import { WorkspaceStore } from './workspaces.ts'
 import type { WorkspaceRequest } from '../src/workspaces/types.ts'
 
@@ -62,11 +69,35 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
   // A small global rolling budget is intentional for this single-user development server.
   const limits = {
     chat: { count: 20, size: 7300000 },
+    design: { count: 5, size: 300000 },
+    feel: { count: 5, size: 1250000 },
+    ideas: { count: 5, size: 1250000 },
+    editor: { count: 5, size: 250000 },
+    playtest: { count: 6, size: 1100000 },
     image: { count: 4, size: 20000 },
-    cartridge: { count: 3, size: 300000 },
+    // One annotated screenshot plus the previous source and bounded project context.
+    cartridge: { count: 3, size: 8000000 },
   }
-  const starts: Record<keyof typeof limits, number[]> = { chat: [], image: [], cartridge: [] }
+  const starts: Record<keyof typeof limits, number[]> = {
+    chat: [],
+    image: [],
+    cartridge: [],
+    playtest: [],
+    design: [],
+    feel: [],
+    ideas: [],
+    editor: [],
+  }
+  const queue = workspaces && backend.codex ? new Generations(workspaces.root, backend) : undefined
   let active = 0
+  function reserve(route: keyof typeof limits, count = 1) {
+    const now = Date.now()
+    const recent = starts[route].filter((time) => time > now - 60000)
+    if (active >= 3 || recent.length + count > limits[route].count) return false
+    starts[route] = [...recent, ...Array<number>(count).fill(now)]
+    active++
+    return true
+  }
   return async function api(req: IncomingMessage, res: ServerResponse, next: () => void) {
     const path = req.url?.split('?')[0] ?? ''
     if (!path.startsWith('/api/studio/')) return next()
@@ -104,7 +135,7 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
       if (authorized && backend.codex) {
         try {
           await backend.codex.check()
-          return send(200, { available: true, provider: 'codex' })
+          return send(200, { available: true, provider: 'codex', ...(queue ? { background: true } : {}) })
         } catch (error) {
           return send(200, {
             available: false,
@@ -116,28 +147,89 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
       if (authorized && keyAvailable) return send(200, { available: true, provider: 'api', model: backend.model })
       return send(200, { available: false, provider: 'local', reason })
     }
-    if (route !== 'chat' && route !== 'image' && route !== 'cartridge')
+    if (route === 'jobs') {
+      if (req.method !== 'POST') return send(405, { error: 'Expected POST.' })
+      if (forwarded || !trusted(req))
+        return send(403, { error: 'Background generation runs directly on localhost.' })
+      if (!queue)
+        return send(503, { error: 'Background generation needs the local Codex studio and project folders.' })
+      try {
+        const payload = await body(req, limits.cartridge.size)
+        const { action, id } = payload || {}
+        if (!isTicket(id)) throw new Failure(400, 'Invalid generation ticket.')
+        if (action === 'status') return send(200, await queue.status(id))
+        if (action === 'stop') return send(200, await queue.stop(id))
+        if (action === 'forget') {
+          await queue.forget(id)
+          return send(200, { removed: true })
+        }
+        const { total, offset, ideas } = payload
+        const input = action === 'start' && readCartridgeRequest(payload.request)
+        if (!input || !validCount(total, offset) || (offset !== 0 && !input.previous))
+          throw new Failure(400, 'Check the source, request and number of passes.')
+        if (
+          ideas !== undefined &&
+          (!validIdeas(ideas, total) || !input.previous || input.kind !== 'game' || input.mission)
+        )
+          throw new Failure(400, 'Choose two or three different approaches for a saved game.')
+        if (!reserve('cartridge', total - offset))
+          throw new Failure(429, 'Too many passes requested. Wait a minute or choose fewer passes.')
+        // The accepted run has its own lifetime. Closing an HTTP response
+        // must not terminate it. Only stop or discard cancels the CLI.
+        let started
+        try {
+          started = await queue.start(
+            id,
+            input,
+            total,
+            offset,
+            () => {
+              active--
+            },
+            ideas,
+          )
+        } catch (e) {
+          active--
+          throw e
+        }
+        return send(202, started)
+      } catch (e) {
+        if (e instanceof Failure) return send(e.status, { error: e.message })
+        return send(500, { error: 'Could not access the local preview cache. Check the workspace folder.' })
+      }
+    }
+    if (
+      route !== 'chat' &&
+      route !== 'image' &&
+      route !== 'cartridge' &&
+      route !== 'playtest' &&
+      route !== 'design' &&
+      route !== 'feel' &&
+      route !== 'editor' &&
+      route !== 'ideas'
+    )
       return send(404, { error: 'Unknown studio route.' })
     if (req.method !== 'POST') return send(405, { error: 'Expected POST.' })
     if (!authorized) return send(403, { error: 'Use this studio from its trusted origin.' })
     if (!backend.codex && !keyAvailable) return send(503, { error: reason })
-    const now = Date.now()
-    const recent = starts[route].filter((time) => time > now - 60000)
-    if (active >= 3 || recent.length >= limits[route].count) {
+    if (!reserve(route)) {
       return send(429, { error: 'Studio request limit reached. Try again in a minute.' })
     }
-    starts[route] = [...recent, now]
-    active++
     const controller = new AbortController()
     res.on('close', () => controller.abort())
     try {
       const payload = await body(req, limits[route].size)
+      if (route === 'feel') return send(200, await proposeFeel(backend, payload, controller.signal))
+      if (route === 'editor') return send(200, await draftEditor(backend, payload, controller.signal))
+      if (route === 'ideas') return send(200, await proposeIdeas(backend, payload, controller.signal))
+      if (route === 'design') return send(200, await reviewDesign(backend, payload, controller.signal))
+      if (route === 'playtest') return send(200, await proposeCheck(backend, payload, controller.signal))
       if (route === 'cartridge') {
         const input = readCartridgeRequest(payload)
         if (!input)
           throw new Failure(
             400,
-            'Check the selected prototype, project context and request length (1–6,000 characters).',
+            'Check the selected source, request length (1–6,000 characters) and image (PNG, JPEG or WebP under 5 MB).',
           )
         return send(200, await makeCartridge(backend, input, controller.signal))
       }

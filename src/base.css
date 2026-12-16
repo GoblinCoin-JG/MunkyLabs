@@ -10,7 +10,7 @@
   --tint: color-mix(in srgb, var(--accent) 10%, white);
   --accent: #f26036;
   --accent-ink: white;
-  --accent-text: #de502b;
+  --accent-text: #b2381b;
   --text: #262623;
   -webkit-font-smoothing: antialiased;
 }
@@ -41,8 +41,11 @@ button:disabled {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
+}
+.studio :is(button, a, input, select, textarea, canvas, [tabindex]):focus-visible {
+  outline-color: var(--accent-text);
 }
 svg.lucide {
   stroke-width: 1.8;
@@ -216,7 +219,7 @@ svg.lucide {
 .ml-stack input:focus,
 .ml-stack textarea:focus,
 .ml-stack select:focus {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px var(--tint);
 }
 .ml-stack small,

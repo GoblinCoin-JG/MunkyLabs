@@ -1,0 +1,378 @@
+.pd-plan {
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+}
+.pd-plan > *,
+.pd-row > *,
+.pd-links > *,
+.pd-body,
+.pd-open {
+  min-width: 0;
+}
+.pd-head,
+.pd-actions,
+.pd-tools,
+.pd-progress,
+.pd-row,
+.pd-flags,
+.pd-deps,
+.pd-search,
+.pd-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.pd-head,
+.pd-progress,
+.pd-row {
+  justify-content: space-between;
+  gap: 12px;
+}
+.pd-progress {
+  background: var(--gd-faint);
+  padding: 16px 18px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+.pd-progress > div {
+  display: grid;
+  gap: 6px;
+  min-width: 155px;
+}
+.pd-progress progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.gd-book .pd-progress button,
+.pd-plan .pd-deps button {
+  color: var(--gd-mark);
+  max-width: 100%;
+  height: auto;
+  text-align: left;
+}
+.pd-plan .pd-progress button {
+  max-width: min(100%, 440px);
+}
+.pd-tools label,
+.pd-tools select,
+.pd-row select {
+  background: white;
+  padding: 6px 11px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  min-height: 34px;
+}
+.pd-tools label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: min(100%, 175px);
+}
+.pd-tools input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+}
+.pd-tools label:focus-within {
+  border-color: var(--accent);
+}
+.pd-tools label input:focus {
+  outline: none;
+}
+.pd-row select {
+  font-weight: 570;
+  color: #525451;
+  font-size: 12px;
+  min-height: 30px;
+}
+.pd-row select.active {
+  background: var(--tint);
+  color: var(--gd-mark);
+  border-color: transparent;
+}
+.pd-row select.done {
+  background: #edf9f3;
+  color: #28634a;
+  border-color: transparent;
+}
+.pd-tasks {
+  display: grid;
+  gap: 12px;
+}
+.pd-task {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 16px;
+}
+.pd-task.expanded {
+  border-color: color-mix(in srgb, var(--accent) 46%, var(--line));
+  box-shadow: 0 2px 9px #26240a08;
+}
+.gd-book .pd-row button {
+  height: auto;
+  text-align: left;
+  font-size: 15px;
+  color: var(--ink);
+  justify-content: start;
+  padding: 3px 0;
+  flex: 1;
+  gap: 11px;
+}
+.pd-row button b {
+  font-weight: 615;
+}
+.pd-row button span {
+  display: grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: var(--gd-mark);
+  background: var(--tint);
+  font-variant-numeric: tabular-nums;
+}
+.pd-row button[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+.pd-body {
+  padding-left: 62px;
+  margin-top: 7px;
+}
+.gd-book .pd-body p {
+  font-size: 13px;
+  color: #52544d;
+  line-height: 1.6;
+}
+.pd-body p b {
+  font-weight: 560;
+  color: var(--ink);
+}
+.pd-open {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+.pd-open > small {
+  color: #62655e;
+  font-size: 12px;
+}
+.pd-deps {
+  font-size: 12px;
+  gap: 4px;
+}
+.pd-flags {
+  font-size: 12px;
+  margin-top: 8px;
+  gap: 7px;
+}
+.pd-flags span,
+.pd-flags small {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 5px;
+}
+.pd-flags small {
+  color: #63675f;
+}
+.pd-flags span {
+  color: #874e19;
+  background: #fff6e5;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.pd-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+}
+.gd-book .pd-links button {
+  height: auto;
+  padding: 10px 13px;
+  background: var(--gd-faint);
+  color: var(--ink);
+  text-align: left;
+  justify-content: space-between;
+}
+.pd-links button span {
+  min-width: 0;
+}
+.pd-links small,
+.pd-editor small {
+  display: block;
+  font-size: 12px;
+  font-weight: 420;
+  color: #65665e;
+  line-height: 1.5;
+  margin-top: 3px;
+}
+.gd-book .pd-empty {
+  display: grid;
+  gap: 8px;
+  background: var(--gd-faint);
+  border-radius: 16px;
+  padding: clamp(20px, 5cqw, 39px);
+}
+.gd-book .pd-empty > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--gd-mark);
+  margin-bottom: 6px;
+}
+.pd-starter {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  background: white;
+  border-radius: 12px;
+  padding: 17px;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+}
+.pd-starter small {
+  color: var(--gd-mark);
+  font-weight: 600;
+}
+.pd-starter .gd-outline {
+  margin-top: 6px;
+}
+.pd-editor {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pd-editor .ml-actions {
+  margin-top: 0;
+  flex-wrap: wrap;
+}
+.pd-linkbox,
+.pd-proposals {
+  display: grid;
+  gap: 9px;
+}
+.pd-tags button {
+  border-radius: 8px;
+  background: var(--tint);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  padding: 6px 9px;
+  font-size: 12px;
+  text-align: left;
+}
+.pd-search select {
+  flex: 1;
+  min-width: 113px;
+}
+.pd-search input {
+  flex: 3;
+  min-width: 148px;
+}
+.pd-editor input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  margin: 2px 0;
+  flex: none;
+}
+.pd-after summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.pd-after > div,
+.pd-targets {
+  max-height: 162px;
+  overflow: auto;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  padding: 5px;
+  overscroll-behavior: contain;
+}
+.pd-after > div {
+  margin-top: 7px;
+}
+.pd-targets button,
+.pd-proposals label,
+.pd-after label {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  cursor: pointer;
+  width: 100%;
+  padding: 8px;
+  text-align: left;
+  border-radius: 8px;
+}
+.pd-targets svg {
+  margin-top: 3px;
+}
+.pd-targets button:hover,
+.pd-after label:hover {
+  background: #f5f5f1;
+}
+.pd-proposals label {
+  padding: 14px;
+  border: 1px solid var(--line);
+  line-height: 1.55;
+}
+.pd-proposals label:has(:checked) {
+  background: var(--tint);
+  border-color: transparent;
+}
+.pd-proposals label > span {
+  display: grid;
+  gap: 6px;
+}
+.pd-editor .ml-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: white;
+}
+@container book (max-width:640px) {
+  .pd-body {
+    padding: 0;
+  }
+  .pd-task {
+    padding: 13px;
+  }
+  .pd-row {
+    gap: 7px;
+  }
+  .gd-book .pd-row button {
+    flex-basis: 100%;
+    gap: 6px;
+  }
+  .gd-book .pd-plan button {
+    height: auto;
+    max-width: 100%;
+    min-height: 32px;
+    white-space: normal;
+  }
+  .gd-book .pd-task .pd-links button {
+    flex-shrink: 1;
+  }
+  .gd-book .gd-ask {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .ml-dialog:has(.pd-editor) .ml-inner {
+    padding: 16px;
+  }
+  .pd-editor .ml-actions .ml-btn {
+    font-size: 12px;
+    padding: 0 9px;
+  }
+}

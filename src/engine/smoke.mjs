@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
+import { browserPath } from '../../scripts/browser.mjs'
 
 const api = await build({
   entryPoints: ['src/engine/index.ts'],
@@ -16,7 +17,7 @@ const api = await build({
 })
 const standalone = await readFile('public/engine.js', 'utf8')
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+  executablePath: browserPath,
   args: ['--enable-unsafe-swiftshader'],
 })
 try {

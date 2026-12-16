@@ -1,0 +1,128 @@
+.cg-options,
+.cg-progress,
+.cg-picker {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  min-width: 0;
+  color: var(--ink);
+  text-align: left;
+}
+.ct-prompt .cg-options label,
+.cg-heading,
+.cg-track,
+.cg-passes,
+.cg-track span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.cg-heading strong {
+  margin-right: auto;
+}
+.ct-prompt .cg-options label {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.cg-options {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.cg-options select {
+  font: inherit;
+  max-width: 100%;
+  font-weight: 550;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--paper);
+}
+.cg-options small,
+.cg-progress small,
+.cg-picker small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.cg-progress,
+.cg-picker {
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  margin: 8px 0 14px;
+}
+.ct-prompt .cg-progress {
+  margin: 0;
+  padding: 12px;
+}
+.cg-track {
+  align-items: start;
+}
+.cg-track span {
+  flex: 1;
+  font-size: 12px;
+  gap: 5px;
+  border-top: 3px solid var(--line);
+  padding-top: 7px;
+  color: var(--muted);
+}
+.cg-track span[data-current='true'],
+.cg-track span[data-done='true'],
+.cg-passes button[aria-pressed='true'] {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.cg-passes button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.cg-picker .ml-link {
+  justify-self: start;
+}
+.cg-picker [role='alert'] {
+  color: var(--muted);
+}
+@media (max-width: 520px) {
+  .cg-track {
+    display: grid;
+    gap: 6px;
+  }
+  .cg-track span {
+    border-top: 0;
+    border-left: 3px solid var(--line);
+    padding: 0 0 0 6px;
+  }
+}
+
+.ct-prompt .cg-options label.cg-idea {
+  display: grid;
+  grid-template-columns: 50px 1fr;
+  align-items: center;
+}
+.cg-idea input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: var(--ink);
+  background: white;
+  font-size: 14px;
+}
+.cg-direction {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.cg-options .ml-link {
+  justify-self: start;
+}
+@media (max-width: 540px) {
+  .cg-idea input {
+    font-size: 16px;
+  }
+}

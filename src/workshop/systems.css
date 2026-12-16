@@ -1,0 +1,795 @@
+.gs-root {
+  container: game-editor / inline-size;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper) 97%, var(--ink));
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.gs-page {
+  max-width: 1120px;
+  margin: auto;
+  padding: clamp(14px, 3.5cqw, 42px);
+}
+.gs-bar,
+.gs-heading,
+.gs-commit,
+.gs-icons,
+.gs-actions,
+.gs-shortcuts,
+.gs-target {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.gs-bar,
+.gs-heading,
+.gs-commit {
+  justify-content: space-between;
+}
+.gs-heading {
+  margin: 28px 0 14px;
+}
+.gs-root h2 {
+  font-size: clamp(24px, 3.6cqw, 32px);
+  margin: 3px 0 0;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.gs-heading > div {
+  min-width: 0;
+}
+.gs-root small,
+.gs-shortcuts,
+.gs-commit small,
+.gs-bar {
+  font-size: 12px;
+  color: #686963;
+}
+.gs-root small,
+.gs-commit small {
+  display: block;
+}
+.gs-root .gs-heading > div:first-child > small,
+.gs-shortcuts .ml-link {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.gs-root p,
+.gs-review p {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+  color: #64655e;
+}
+.gs-root [role='alert'],
+.gs-review [role='alert'] {
+  color: #aa3925;
+}
+.gs-sheet,
+.gs-commit {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(13px, 2cqw, 24px);
+  margin: 18px 0;
+}
+.gs-sheet {
+  box-shadow: 0 3px 10px #25291f04;
+}
+.gs-commit {
+  padding: 16px 18px;
+  gap: 16px;
+  text-align: left;
+}
+.gs-commit > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.gs-commit b {
+  font-size: 14px;
+}
+.gs-commit small {
+  margin-top: 3px;
+}
+.gs-ext {
+  margin: 24px 0 0;
+}
+.gs-actions {
+  gap: 8px;
+}
+.gs-icons {
+  gap: 1px;
+  flex-wrap: nowrap;
+}
+.gs-actions [aria-pressed='true'],
+.gs-palette [aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.gs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(236px, 100%), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.gs-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.gs-field > span:first-child {
+  font-weight: 600;
+}
+.gs-scroll {
+  max-height: 62vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.gs-scroll table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.gs-scroll td,
+.gs-scroll th {
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 8px;
+}
+.gs-scroll th {
+  font-size: 12px;
+  font-weight: 590;
+}
+.gs-scroll th small {
+  font-weight: 450;
+}
+.gs-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.gs-scroll tbody tr:focus-within {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.gs-root input:not([type='color']),
+.gs-root select,
+.gs-target select {
+  border: 1px solid #dddeda;
+  min-width: 0;
+  border-radius: 8px;
+  background: #fff;
+  line-height: 1.4;
+  width: 100%;
+  padding: 8px 9px;
+  outline: none;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 450;
+}
+.gs-root .gs-actions > select {
+  max-width: 200px;
+}
+.gs-root input:focus,
+.gs-root select:focus,
+.gs-target select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.gs-scroll input[type='text'] {
+  min-width: 112px;
+}
+.gs-scroll select {
+  min-width: 100px;
+}
+.gs-scroll .gs-number {
+  display: block;
+  min-width: 78px;
+}
+.gs-number input {
+  font-variant-numeric: tabular-nums;
+}
+.gs-number [aria-invalid='true'] {
+  border-color: #b63826;
+}
+.gs-switch,
+.gs-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: max-content;
+  max-width: 100%;
+  min-height: 35px;
+}
+.gs-switch span {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  width: 36px;
+  height: 21px;
+  background: #b3b4ac;
+  border-radius: 14px;
+}
+.gs-switch span::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #0002;
+}
+.gs-switch[aria-checked='true'] span {
+  justify-content: end;
+  background: var(--accent);
+}
+.gs-color {
+  font-variant-numeric: tabular-nums;
+}
+.gs-color input {
+  border: 0;
+  border-radius: 7px;
+  background: var(--line);
+  padding: 1px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  flex: none;
+}
+.gs-color input::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+.gs-color input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+.gs-add {
+  margin-top: 15px;
+}
+.gs-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(165px, 215px);
+  gap: 24px;
+  align-items: start;
+  margin: 16px 0 18px;
+}
+.gs-route > div {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 38%, var(--paper));
+}
+.gs-route aside {
+  max-height: 54vh;
+  overflow: auto;
+  padding: 4px;
+}
+.gs-route .gs-fields {
+  margin-top: 10px;
+  gap: 12px;
+}
+.gs-route .gs-fields small {
+  display: none;
+}
+.gs-plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16/10;
+  min-height: clamp(180px, 43cqw, 230px);
+  background-image: radial-gradient(#30272b30 0.9px, transparent 1px);
+  background-size: 16px 16px;
+}
+.gs-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--accent);
+  pointer-events: none;
+}
+.gs-plot button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--accent);
+  box-shadow: 0 1px 3px #0001;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.gs-plot button:active {
+  cursor: grabbing;
+}
+.gs-plot button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 20%, transparent);
+  z-index: 1;
+}
+.gs-tile-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(116px, 200px);
+  align-items: start;
+  gap: 16px;
+  margin: 18px 0;
+}
+.gs-board-wrap {
+  padding: 12px;
+  background: #f4f4f0;
+  overflow: auto;
+  border-radius: 12px;
+  max-height: 58vh;
+}
+.gs-board {
+  touch-action: none;
+  user-select: none;
+  display: grid;
+  gap: 0;
+  margin: 0 auto;
+  cursor: crosshair;
+}
+.gs-board button {
+  position: relative;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 0.6px #ffffff75;
+  cursor: crosshair;
+}
+.gs-board button:hover,
+.gs-board button:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2px white,
+    inset 0 0 0 4px #343332;
+}
+.gs-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.gs-palette button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  min-height: 40px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-weight: 550;
+}
+.gs-palette i {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #15131316;
+  border-radius: 5px;
+  flex: none;
+}
+.gs-palette svg {
+  margin-left: auto;
+}
+.gs-review,
+.gs-review p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.gs-review .gs-check-pass,
+.gs-review .gs-check-fail {
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #ebf8ef;
+  color: #126039;
+  overflow-wrap: anywhere;
+}
+.gs-review .gs-check-fail {
+  background: #fff2dd;
+  color: #8d4713;
+}
+.gs-review .ml-actions {
+  flex-wrap: wrap;
+}
+.gs-review ul {
+  margin: 0 0 18px;
+  list-style: none;
+  padding: 0;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.gs-review li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.gs-player {
+  display: grid;
+  margin-bottom: 16px;
+  gap: 10px;
+}
+.gs-player canvas {
+  width: 100%;
+  border-radius: 12px;
+  outline: none;
+  background: #192231;
+  touch-action: none;
+}
+.gs-player .gs-actions > span {
+  font-size: 12px;
+  color: #66675f;
+}
+.gs-touch {
+  display: none;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.gs-touch button {
+  touch-action: none;
+}
+.gs-shortcuts {
+  margin-bottom: 18px;
+}
+.ct-prompt .gs-target {
+  margin: 12px 0 4px;
+  font-size: 12px;
+}
+.gs-target select {
+  width: min(240px, 100%);
+}
+.gs-suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  margin-top: 16px;
+  gap: 12px;
+}
+.ws-root .gs-suggestions button {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  text-align: left;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--ws-neutral);
+  overflow-wrap: anywhere;
+}
+.ws-root .gs-suggestions button:hover {
+  background: var(--ws-soft);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+.gs-suggestions span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 580;
+  color: var(--accent-text);
+}
+.gs-suggestions strong {
+  font-weight: 620;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.gs-suggestions small {
+  color: #61635b;
+}
+
+@container workshop (min-width:540px) and (max-width:900px) {
+  .gs-suggestions:has(> button:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.gs-narrow-label {
+  display: none;
+}
+@container game-editor (max-width:760px) {
+  .gs-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .gs-scroll table,
+  .gs-scroll tbody {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .gs-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .gs-scroll tbody tr {
+    display: grid;
+    position: relative;
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    align-items: end;
+    gap: 12px;
+    padding: 14px 2px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .gs-scroll tbody tr:first-child {
+    padding-top: 0;
+  }
+  .gs-scroll tbody :is(th, td) {
+    min-width: 0;
+    border: none;
+    padding: 0;
+  }
+  .gs-scroll th[scope='row'] {
+    grid-column: 1/-1;
+    align-self: center;
+    line-height: 34px;
+    color: var(--accent-text);
+  }
+  .gs-scroll th[scope='row']::before {
+    content: 'Row ';
+  }
+  .gs-scroll tbody td:last-child {
+    position: absolute;
+    top: 14px;
+    right: 0;
+  }
+  .gs-scroll tr:first-child td:last-child {
+    top: 0;
+  }
+  .gs-narrow-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 7px;
+    margin-bottom: 4px;
+    font-weight: 590;
+    font-size: 12px;
+  }
+  .gs-narrow-label small {
+    color: #61635b;
+    font-weight: 450;
+    font-size: 11px;
+  }
+  .gs-scroll td :is(input[type='text'], select, .gs-number) {
+    min-width: 0;
+  }
+  .gs-scroll .gs-color {
+    flex-wrap: wrap;
+  }
+}
+@container game-editor (max-width:650px) {
+  .gs-route,
+  .gs-tile-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gs-route .gs-fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  }
+  .gs-palette {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .gs-bar > span {
+    max-width: 100%;
+  }
+  .gs-page .ml-btn {
+    padding: 0 10px;
+  }
+  .gs-commit {
+    padding: 12px;
+  }
+  .gs-heading {
+    margin: 18px 0 10px;
+  }
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .gs-touch {
+    display: flex;
+  }
+}
+
+.gs-recover {
+  padding: clamp(14px, 3cqw, 28px);
+  display: grid;
+  gap: 13px;
+}
+.gs-recover :is(h3, p, ul) {
+  margin: 0;
+}
+.gs-recover ul {
+  max-height: 195px;
+  overflow: auto;
+  padding-left: 20px;
+}
+.gs-recover li {
+  margin-block: 6px;
+}
+.gs-recover summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.gs-recover details {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.gs-recover .gs-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.gs-recover small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.gs-recover [aria-label='Conflicting values'] {
+  border-left: 3px solid var(--accent);
+  list-style: none;
+  background: var(--studio-paper);
+  padding: 8px 12px;
+}
+
+.ct-prompt .gs-inputs {
+  font-size: 12px;
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+}
+.gs-inputs summary {
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.gs-inputs p {
+  margin: 0;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--ink) 76%, var(--paper));
+}
+.gs-inputs > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: 6px 12px;
+  padding: 10px 0 14px;
+}
+.ct-prompt .gs-inputs label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  min-height: 30px;
+}
+.gs-input-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px 10px;
+  gap: 4px 14px;
+  min-width: 0;
+  justify-content: space-between;
+}
+.gs-input-choice:has(input:checked) {
+  background: var(--tint);
+}
+.gs-input-choice label {
+  min-width: 0;
+}
+.gs-input-choice label:last-child:not(:only-child) {
+  font-weight: 600;
+}
+.gs-inputs input {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+}
+
+.ct-tool-source {
+  display: block;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.ct-logic {
+  background: var(--tint);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px 16px;
+  line-height: 1.55;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.ct-logic p {
+  margin: 0 0 5px;
+  color: inherit;
+}
+
+.gs-mission {
+  display: grid;
+  grid-template-columns: minmax(145px, 0.8fr) minmax(0, 2fr);
+  gap: 22px;
+}
+.gs-mission nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-height: 400px;
+  overflow: auto;
+}
+.gs-mission nav button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.gs-mission nav button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--paper));
+  color: var(--accent-text);
+}
+.gs-mission nav b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper);
+  flex: none;
+  border: 1px solid var(--line);
+}
+.gs-mission nav svg {
+  margin-left: auto;
+  flex: none;
+}
+.gs-mission .gs-fields {
+  margin-block: 16px;
+  gap: 12px;
+}
+.gs-mission .gs-bar b {
+  overflow-wrap: anywhere;
+}
+@container game-editor (max-width:710px) {
+  .gs-mission {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .gs-mission nav {
+    flex-direction: row;
+    padding-block: 3px;
+  }
+  .gs-mission nav button {
+    flex: none;
+    max-width: 180px;
+  }
+}

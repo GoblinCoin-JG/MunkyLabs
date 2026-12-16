@@ -1,10 +1,9 @@
 import { clamp, seeded, targetName } from './types'
 import type { GameConfig, GameStatus, World, Place } from './types'
 import { puzzle } from './puzzle'
-
-type Post = { x: number; y: number; w: number; kind: number }
+import { chosenLevel, coursePlaces, platformPosts } from './levels'
 const tau = 2 * Math.PI
-const dims = { h: 560, floor: 410 }
+const dims = { h: 560 }
 export function flatGame(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus): World {
   if (c.kind === 'puzzle') return puzzle(canvas, c, s)
   const ctx = canvas.getContext('2d')
@@ -17,20 +16,10 @@ export function flatGame(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus
   const earth = night ? '#282a45' : dusk ? '#884246' : '#625466'
   const leaf = night ? '#256562' : dusk ? '#b17d49' : '#51925c'
   const grass = night ? '#4d9388' : dusk ? '#f3b345' : '#b0d651'
-  const rand = seeded(c.seed)
-  // Platforms have a fixed cadence with small, reachable elevation changes.
-  const posts: Post[] = Array.from({ length: Math.max(6, c.goal + 4) }, (_, i) => ({
-    x: i * 193,
-    y: dims.floor + ((i % 4 < 2 ? 0 : -45) + Math.round(rand() * 10)),
-    w: 145,
-    kind: i % 4,
-  }))
-  const route = c.waypoints?.length
-    ? c.waypoints
-    : Array.from({ length: c.goal }, (_, i) => ({
-        x: platform ? posts[i + 1].x : (i + 1) * 418,
-        y: platform ? posts[i + 1].y - 46 : i ? 128 + rand() * 290 : 270,
-      }))
+  const course = chosenLevel(c)
+  if (course.kind === 'puzzle') throw Error('Choose a flight or platform course.')
+  const posts = platformPosts(c.seed, c.goal, course)
+  const route = c.waypoints?.length ? c.waypoints : coursePlaces(course)
   let t = 0,
     alive = false,
     width = 900,

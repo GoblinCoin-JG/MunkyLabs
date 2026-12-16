@@ -1,0 +1,87 @@
+.pc-recorder .pc-line {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pc-recorder .pc-timer {
+  font-variant-numeric: tabular-nums;
+}
+.pc-timer span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.pc-timer span:first-of-type {
+  font-weight: 650;
+  color: var(--ink);
+}
+.pc-timer span svg {
+  height: 10px;
+  width: 10px;
+}
+.pc-timer .pc-running svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.pc-recorder p {
+  margin: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pc-control {
+  min-width: 0;
+  outline: none;
+}
+.pc-control canvas {
+  display: block;
+  width: min(100%, 98vh);
+  margin: auto;
+  aspect-ratio: 16/9;
+  border-radius: 12px 12px 0 0;
+  touch-action: none;
+  background: #171717;
+}
+.pc-control:focus-visible canvas {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pc-control progress {
+  display: block;
+  width: min(100%, 98vh);
+  height: 6px;
+  accent-color: var(--accent);
+  margin: 0 auto;
+}
+.pc-recorder .pc-reading {
+  text-align: center;
+  padding-top: 10px;
+  min-height: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-pad:not([hidden]) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
+.pc-pad .ml-btn {
+  touch-action: none;
+  min-width: 42px;
+  height: 40px;
+  user-select: none;
+}
+.pc-pad .ml-btn:active {
+  background: var(--accent);
+  color: white;
+}
+.pc-recorder .pc-footer .ml-link {
+  margin-right: auto;
+}
+.pc-recorder .pc-footer .ml-btn {
+  margin-left: 0;
+}
+.pc-exact .ml-link {
+  display: block;
+  font-size: 12px;
+}

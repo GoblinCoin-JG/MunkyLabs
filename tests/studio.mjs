@@ -1,10 +1,11 @@
 // Start against a local dev or preview URL. Deterministic offline mode avoids paid requests.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { browserPath } from '../scripts/browser.mjs'
 import { readFile } from 'node:fs/promises'
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+  executablePath: browserPath,
   args: ['--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
 })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -21,6 +22,7 @@ await page.route('**/api/studio/workspaces', (route) => route.fulfill({ json: { 
 await page.route('**/api/studio/status', (route) => route.fulfill({ json: connection }))
 try {
   await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:3000')
+  await click('Open Windward demo')
   await el('.board-card').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   assert.equal(await el('.board-card').count(), 5)
@@ -116,6 +118,7 @@ try {
   await click('New project')
   await page.getByPlaceholder('Untitled project').fill('Raindrops')
   await page.locator('dialog textarea').fill('A logic puzzle about rain.')
+  await page.locator('dialog select').first().selectOption('puzzle')
   await page.locator('#guided').check()
   await click('Create project')
   for (const choice of ['Quiet and curious', 'Many ways to solve it', 'Cut paper']) {
@@ -135,6 +138,7 @@ try {
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(data)),
   })
+  await click('Open existing project')
   await el('.bc-note').getByText('Day two', { exact: true }).waitFor()
   console.log('New project, guided discovery, puzzle, project import passed')
   await page.setViewportSize({ width: 390, height: 844 })

@@ -1,0 +1,278 @@
+.library-filter,
+.library-filter label,
+.library-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.library-filter {
+  min-width: 0;
+}
+.library-filter label {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.library-filter svg {
+  position: absolute;
+  left: 11px;
+  color: #64655e;
+}
+.ml-stack.library-index input[type='search'] {
+  padding-left: 34px;
+  min-width: 0;
+}
+.library-filter select {
+  max-width: 150px;
+}
+.library-index .project-list {
+  max-height: 54dvh;
+  overflow: auto;
+  gap: 8px;
+  padding: 2px;
+}
+.library-index .project-list button {
+  flex-shrink: 0;
+}
+.library-index .project-list button[aria-current='true'] {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.library-index .project-list button strong {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 640;
+}
+.library-index .project-list small {
+  margin-top: 4px;
+  color: #5e5f59;
+}
+.project-art {
+  display: block;
+  isolation: isolate;
+  position: relative;
+  width: 104px;
+  height: 65px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex: none;
+}
+.project-art .ml-signature::after {
+  background: none;
+}
+.project-art .ml-signature img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+.library-home .library-body {
+  width: min(790px, 91vw);
+  margin: clamp(18px, 7vh, 82px) auto 0;
+}
+.library-intro {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 45px);
+  color: white;
+  border-radius: 22px;
+  --studio-depth: #1c213d;
+  --studio-light: #ffddb2;
+  --accent: #d66743;
+}
+.library-intro .ml-signature::after {
+  background: linear-gradient(96deg, #101527ed 0%, #14182d83 50%, #14182d05 82%);
+}
+.library-intro p {
+  max-width: 360px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #fffaf2;
+  margin: 9px 0 0;
+}
+.library-intro h1 {
+  font-size: clamp(30px, 5vw, 43px);
+  line-height: 1.1;
+}
+.library-home .library-options {
+  margin-top: 20px;
+}
+.library-actions {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: normal;
+}
+.library-actions .ml-btn {
+  border-radius: 24px;
+  background: white;
+  box-shadow: none;
+}
+.library-actions .status-light {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d69e4c;
+}
+.library-actions .status-light.ready {
+  background: #329764;
+}
+.library-home .library-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #66685f;
+  margin-top: 18px;
+}
+.library-home .library-choice {
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
+}
+.library-home .library-choice:hover {
+  box-shadow: 0 7px 24px #4332180d;
+}
+@media (max-width: 540px) {
+  .library-filter {
+    flex-wrap: wrap;
+  }
+  .library-filter label {
+    min-width: 125px;
+  }
+  .library-filter select {
+    max-width: 128px;
+  }
+  .library-index .project-list .project-art {
+    width: 66px;
+    height: 57px;
+  }
+  .ml-stack.library-index .project-list button {
+    gap: 9px;
+    padding: 10px;
+  }
+  .library-index .project-list small {
+    font-size: 11px;
+  }
+  .library-home > header {
+    gap: 6px;
+    padding: 14px 4.5vw;
+    font-size: 17px;
+  }
+  .library-home > header img {
+    width: 26px;
+  }
+  .library-home .library-actions {
+    gap: 3px;
+  }
+  .library-actions .ml-btn {
+    font-size: 11px;
+    gap: 5px;
+    padding: 8px;
+  }
+  .library-home .library-intro p {
+    font-size: 14px;
+  }
+  .library-home .library-choice {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: center;
+  }
+  .library-home .library-choice > svg {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  .library-home .library-options,
+  .library-home .library-demo {
+    margin-top: 14px;
+  }
+  .library-home .library-options {
+    gap: 10px;
+  }
+}
+@media (max-height: 690px) and (min-width: 541px) {
+  .library-home .library-body {
+    margin-top: 18px;
+  }
+  .library-intro {
+    padding: 22px 30px;
+  }
+  .library-home .library-choice {
+    padding: 16px;
+  }
+  .library-home .library-choice > svg {
+    margin-bottom: 5px;
+  }
+}
+
+.studio-help {
+  display: grid;
+  gap: 9px;
+}
+.studio-help details {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  line-height: 1.45;
+}
+.studio-help summary {
+  font-weight: 600;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+.studio-help summary svg {
+  margin: 0 8px 0 4px;
+}
+.studio-help details[open] summary {
+  background: var(--tint);
+}
+.studio-help details > div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  row-gap: 12px;
+  padding: 15px;
+}
+.studio-help p,
+.studio-help dl {
+  width: 100%;
+  margin: 0;
+}
+.studio-help dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+}
+.studio-help dd {
+  margin: 0;
+}
+.studio-help .ml-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+}
+.studio-help kbd {
+  text-align: right;
+}
+.studio-help details:focus-within {
+  border-color: var(--accent);
+}
+.studio-help summary:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 540px) {
+  .studio-help summary {
+    font-size: 13px;
+    padding: 13px;
+  }
+  .studio-help dl > div {
+    font-size: 12px;
+  }
+}

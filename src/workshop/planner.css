@@ -1,0 +1,337 @@
+.ep-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 8px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+  margin: 0 0 12px;
+  min-width: 0;
+}
+.ep-pick > legend {
+  font-weight: 650;
+}
+.ep-pick > small {
+  grid-column: 1/-1;
+}
+.ct-prompt .ep-pick label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: normal;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0;
+}
+.ep-pick label:has(:checked) {
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  border-color: var(--accent);
+}
+.ep-pick input {
+  accent-color: var(--accent);
+}
+.ep-pick small {
+  font-weight: 400;
+}
+
+.ep-library article,
+.ep-bar,
+.ep-footer,
+.ep-chips,
+.ep-chips > span,
+.ep-chips > span button,
+.ep-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ep-library article {
+  border-top: 1px solid var(--line);
+  padding: 14px 0 2px;
+  margin-top: 14px;
+}
+.ep-library article > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent-text);
+}
+.ep-library article > div,
+.ep-footer > small {
+  flex: 1 1 170px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ep-library article b,
+.ep-library small,
+.ep-kinds small,
+.ep-bar small {
+  display: block;
+}
+.ep-library article button.ws-btn {
+  padding: 7px 10px;
+}
+.ep-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.ep-kinds button {
+  background: var(--paper);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.ep-kinds button:is(:hover, :focus-visible),
+.ep-chips > span:has(button:hover) {
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+  border-color: var(--accent);
+}
+.ep-kinds svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  color: var(--accent-text);
+  stroke-width: 1.65;
+}
+.ep-kinds b,
+.ep-inputs label,
+.ep-footer,
+.ep-chips {
+  font-size: 13px;
+}
+.ep-kinds small,
+.ep-footer > small,
+.ep-inputs small {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #62645f;
+}
+.ml-dialog.wide:has(.ep-design) {
+  width: min(1120px, 96vw);
+  max-width: 96vw;
+}
+.ml-dialog:has(.ep-design) > .ml-inner {
+  padding: 0;
+}
+.ml-dialog:has(.ep-design) > .ml-inner > .ml-heading {
+  margin: 0;
+  padding: 17px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.ep-design.gs-root {
+  height: auto;
+  padding: 18px 22px 22px;
+  overflow: visible;
+  background: color-mix(in srgb, var(--paper) 98%, var(--ink));
+}
+.ep-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.ep-description {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: start;
+}
+.ep-inputs label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.ep-inputs label.ep-check {
+  display: flex;
+  align-items: center;
+  font-weight: 450;
+}
+.ep-inputs label.ep-check input {
+  width: 16px;
+  accent-color: var(--accent);
+}
+.ep-inline label {
+  flex: 1 1 85px;
+  min-width: 0;
+}
+.ep-inputs input:not([type='checkbox']),
+.ep-inputs textarea,
+.ep-inputs select {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  border: 1px solid #dddeda;
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 9px;
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.4;
+}
+.ep-inputs textarea {
+  resize: vertical;
+}
+.ep-inputs input[type='color'] {
+  height: 42px;
+  padding: 4px;
+}
+.ep-inputs :is(textarea, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+}
+.ep-inputs small[role='alert'],
+.ep-design + small[role='alert'] {
+  display: block;
+  color: #a13828;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ep-design + small {
+  padding: 12px 22px;
+}
+.ep-setup {
+  margin-top: 14px;
+}
+.ep-chips {
+  margin-top: 7px;
+  gap: 8px;
+}
+.ep-chips > span {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--paper);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.ep-chips > span button:first-child {
+  min-width: 0;
+  cursor: pointer;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  gap: 6px;
+  line-height: 1.45;
+  text-align: left;
+  padding: 8px 10px;
+  font-weight: 540;
+}
+.ep-chips > span i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.ep-chips button svg {
+  width: 14px;
+  height: 14px;
+}
+.ep-chips > span button:first-child svg {
+  color: var(--accent-text);
+}
+.ep-chips .icon-btn {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  justify-content: center;
+}
+.ep-bar {
+  margin: 20px 0 10px;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.ep-bar b {
+  font-size: 15px;
+}
+.ep-footer {
+  justify-content: space-between;
+  position: sticky;
+  bottom: 0;
+  padding: 14px 22px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  z-index: 4;
+}
+.ep-footer .ml-actions,
+.ep-inputs .ml-actions {
+  margin: 0;
+  flex-wrap: wrap;
+}
+@media (max-width: 650px) {
+  .ep-description {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ep-design.gs-root,
+  .ep-footer,
+  .ml-dialog:has(.ep-design) > .ml-inner > .ml-heading {
+    padding: 12px;
+  }
+  .ep-footer {
+    position: static;
+  }
+  .ep-footer .ml-actions {
+    justify-content: flex-start;
+  }
+  .ml-dialog:has(.ep-kinds) > .ml-inner {
+    padding: 14px;
+  }
+}
+
+.ep-kinds .ep-draft-choice {
+  grid-column: 1/-1;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.ep-draft-choice svg:last-child {
+  width: 19px;
+  margin-left: auto;
+}
+.ep-refine,
+.ep-pending,
+.ep-pending span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ep-describe .ml-link {
+  align-self: flex-start;
+}
+.ep-describe p {
+  margin: 0;
+}
+.ep-share {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+  padding: 14px;
+  line-height: 1.5;
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.ep-pending {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ep-pending span {
+  font-size: 14px;
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ep-pending svg {
+    animation: ml-generating 1.1s linear infinite;
+  }
+}

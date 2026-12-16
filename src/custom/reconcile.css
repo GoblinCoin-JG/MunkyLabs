@@ -1,0 +1,110 @@
+.rc-callout,
+.rc-ready {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--paper));
+  color: var(--ink);
+}
+.rc-callout {
+  flex-wrap: wrap;
+  margin-block: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+}
+.rc-callout > div {
+  flex: 1 1 230px;
+  min-width: 0;
+}
+.rc-callout > svg,
+.rc-ready > svg {
+  color: var(--accent-text);
+  flex: none;
+}
+.rc-content {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.rc-content p {
+  margin: 0;
+}
+.rc-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.rc-summary {
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+.rc-summary summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.rc-summary ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  line-height: 1.6;
+  max-height: 155px;
+  overflow: auto;
+}
+.rc-conflict {
+  min-width: 0;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.rc-conflict legend {
+  font-weight: 650;
+  padding: 0;
+  max-width: 100%;
+}
+.rc-conflict small {
+  margin-block: 4px;
+}
+.rc-conflict .rc-pair {
+  align-items: stretch;
+  margin-top: 8px;
+}
+.rc-conflict .rc-pair label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.rc-conflict span {
+  min-width: 0;
+}
+.rc-conflict b {
+  display: block;
+}
+.rc-conflict .rc-pair input {
+  flex: none;
+  accent-color: var(--accent);
+  margin: 4px 0;
+  width: 14px;
+  height: 14px;
+}
+.rc-conflict .rc-pair label.rc-chosen {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.rc-content .ml-actions {
+  margin: 0;
+  flex-wrap: wrap;
+}

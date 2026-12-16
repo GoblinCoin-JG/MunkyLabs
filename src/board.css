@@ -203,10 +203,6 @@
 }
 .bc-note strong {
   font-size: 30px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: none;
   margin-bottom: 10px;
   font-weight: 700;
 }
@@ -354,4 +350,116 @@
     width: 18px;
     height: 18px;
   }
+}
+
+.bc-open-idea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  background: #ffffffa3;
+  color: #312c21;
+  border: 1px solid #25190422;
+  border-radius: 7px;
+  cursor: pointer;
+  font:
+    600 13px/1.25 'Inter Variable',
+    Inter,
+    system-ui,
+    sans-serif;
+}
+.bc-open-idea:hover {
+  background: #fffd;
+}
+.bc-open-idea svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.bc-note:has(.bc-open-idea) .bc-content {
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  line-height: 1.45;
+  font-size: 13px;
+  flex: 1;
+  min-height: 0;
+}
+
+.bc-content {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.bc-content > span {
+  overflow: hidden;
+  display: block;
+  -webkit-box-orient: vertical;
+}
+.bc-content .bc-hidden-words {
+  visibility: hidden;
+}
+.bc-text .bc-content {
+  line-height: 1.35;
+}
+.bc-text strong {
+  line-height: 1.24;
+}
+.bc-note strong,
+.bc-text strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  flex: none;
+}
+.bc-read {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 4px 9px;
+  background: #ffffff99;
+  border: 1px solid #271e0f28;
+  border-radius: 7px;
+  cursor: pointer;
+  font:
+    600 12px/1.25 'Inter Variable',
+    Inter,
+    system-ui,
+    sans-serif;
+  color: #302a1f;
+}
+.bc-read:hover {
+  background: white;
+}
+.bc-note[data-small] {
+  padding: 9px 12px 8px;
+}
+.bc-note[data-small] strong {
+  font-size: 21px;
+  margin-bottom: 4px;
+}
+.bc-note[data-small] .bc-read {
+  padding-inline: 2px;
+  font-size: 10px;
+}
+.bc-reader {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 15px;
+  text-align: left;
+  user-select: text;
+  cursor: text;
+  margin-bottom: 18px;
+}
+.ml-dialog:has(.bc-reader) h2 {
+  overflow-wrap: anywhere;
 }

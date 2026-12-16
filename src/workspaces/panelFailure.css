@@ -1,0 +1,51 @@
+.pf-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  align-items: center;
+  justify-items: center;
+  overflow: auto;
+  padding: clamp(12px, 4vw, 50px);
+  min-width: 0;
+  max-height: 100dvh;
+}
+.pf-message {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  max-width: 560px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.pf-message h2,
+.pf-message p {
+  margin: 0;
+}
+.pf-message p {
+  font-size: 14px;
+  color: #565753;
+}
+.pf-message > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--accent-text);
+}
+.pf-message > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pf-message .ml-btn {
+  font-size: 12px;
+  gap: 6px;
+}
+.pf-message .ml-btn svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 540px) {
+  .pf-message .ml-btn {
+    flex: 1 1 100%;
+  }
+}

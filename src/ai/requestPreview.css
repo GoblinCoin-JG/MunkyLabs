@@ -1,0 +1,236 @@
+.ml-dialog.wide:has(.rq-preview) {
+  width: min(820px, 96vw);
+}
+.rq-preview {
+  display: grid;
+  gap: 16px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rq-preview > *,
+.rq-grid > * {
+  min-width: 0;
+}
+.rq-scope,
+.rq-caption,
+.rq-switch,
+.rq-choices,
+.rq-tabs,
+.rq-scope div,
+.rq-alert,
+.rq-fields label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rq-scope,
+.rq-caption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.rq-scope {
+  background: #ecf8f1;
+  color: #255b46;
+  padding: 11px 14px;
+  border-radius: 11px;
+  gap: 4px;
+}
+.rq-scope div {
+  flex-wrap: wrap;
+}
+.rq-scope span,
+.rq-preview small {
+  font-size: 12px;
+}
+.rq-grid {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: 22px;
+}
+.rq-caption {
+  padding: 6px 0;
+}
+.rq-preview small {
+  display: block;
+  color: #676860;
+}
+.rq-switch {
+  margin-bottom: 7px;
+  gap: 16px;
+}
+.rq-switch button {
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 560;
+}
+.rq-switch button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.rq-fields {
+  display: grid;
+  gap: 1px;
+}
+.rq-fields label {
+  padding: 6px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.rq-fields label:hover {
+  background: #f7f7f3;
+}
+.rq-fields input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  flex: none;
+  margin: 0;
+}
+.rq-alert {
+  font-size: 12px;
+  color: #914e0e;
+  background: #fff3df;
+  border-radius: 9px;
+  padding: 9px;
+  margin-top: 7px;
+  align-items: flex-start;
+}
+.rq-content {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rq-tabs {
+  border-radius: 10px;
+  padding: 3px;
+  background: #f3f3ee;
+  gap: 1px;
+}
+.rq-tabs button,
+.rq-choices button {
+  padding: 6px;
+  border-radius: 8px;
+  flex: 1;
+  font-size: 12px;
+  font-weight: 550;
+  color: #62635b;
+}
+.rq-tabs button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #31332814;
+  color: var(--ink);
+}
+.rq-choices button[aria-pressed='true'],
+.rq-trigger.filtered {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+.rq-trigger.filtered:not(.icon-btn) {
+  padding: 5px 7px;
+  border-radius: 7px;
+}
+.rq-scroll {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overscroll-behavior: contain;
+  padding: 16px;
+  height: clamp(235px, 40dvh, 345px);
+}
+.rq-scroll pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.rq-scroll b {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.rq-scroll article {
+  color: #5a5c52;
+}
+.rq-scroll article + article {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 13px;
+}
+.rq-message {
+  white-space: pre-wrap;
+}
+.rq-scroll ul {
+  margin: 0;
+  padding: 0 0 0 17px;
+}
+.rq-scroll li + li {
+  margin-top: 5px;
+}
+.rq-scroll img {
+  display: block;
+  max-width: 100%;
+  max-height: 120px;
+  border-radius: 8px;
+}
+.ml-dialog .rq-hint {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rq-preview .ml-actions {
+  margin-top: 0;
+  flex-wrap: wrap;
+}
+.chat-plan-actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  .rq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .rq-fields {
+    grid-template-columns: repeat(auto-fit, minmax(137px, 1fr));
+  }
+  .ml-dialog:has(.rq-preview) .ml-inner {
+    padding: 16px;
+  }
+  .rq-preview .ml-actions {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    padding: 10px 0 12px;
+    border-top: 1px solid var(--line);
+  }
+  .rq-preview .ml-btn {
+    font-size: 12px;
+    padding: 0 10px;
+  }
+  .rq-tabs button {
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+  .rq-scroll {
+    height: 260px;
+  }
+}
+@media (max-width: 380px) {
+  .composer-buttons {
+    padding-inline: 5px;
+    gap: 2px;
+  }
+  .composer-buttons .mode-button {
+    padding-inline: 3px;
+    gap: 4px;
+  }
+  .rq-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 12px;
+  }
+  .rq-fields label {
+    align-items: start;
+    padding: 5px 1px;
+  }
+}

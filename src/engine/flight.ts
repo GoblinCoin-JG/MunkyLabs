@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { art, glider, island, parcel } from './art'
 import type { GameConfig, GameStatus, Place, World } from './types'
+import { chosenLevel, coursePlaces } from './levels'
 import { clamp, seeded, targetName } from './types'
 
 function environment(scene: T.Scene, c: GameConfig, route: T.Vector3[]) {
@@ -94,12 +95,11 @@ export function flight(canvas: HTMLCanvasElement, c: GameConfig, s: GameStatus):
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true, preserveDrawingBuffer: true })
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(54, 1, 0.1, 600)
-  const route = c.waypoints?.length
-    ? c.waypoints.map(({ x, y, z }) => new T.Vector3(x, y, z))
-    : Array.from(
-        { length: c.goal },
-        (_, i) => new T.Vector3(i ? Math.sin(i * 1.7) * 14 : 0, i ? Math.sin(i * 1.1) * 6 : 0, -22 - i * 39),
-      )
+  const course = chosenLevel(c)
+  if (course.kind !== 'flight3d') throw Error('Choose a 3D flight path.')
+  const route = (c.waypoints?.length ? c.waypoints : coursePlaces(course)).map(
+    ({ x, y, z }) => new T.Vector3(x, y, z),
+  )
   const { dome, clouds } = environment(scene, c, route)
   const plane = glider(c)
   plane.scale.setScalar(0.83)

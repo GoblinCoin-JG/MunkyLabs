@@ -1,0 +1,36 @@
+.ct-impact-banner {
+  background: color-mix(in srgb, #f2ab57 10%, var(--paper));
+  border: 1px solid #e0b372;
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+  text-align: left;
+}
+.ct-impact,
+.gs-review .ct-impact {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 10px;
+  max-height: 32vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  text-align: left;
+}
+.ct-impact li {
+  padding-left: 12px;
+  border-left: 3px solid #e7b468;
+  line-height: 1.55;
+}
+.ct-impact li span {
+  font-weight: 550;
+  margin-right: 8px;
+  color: #855213;
+}
+.ct-impact li div {
+  color: var(--muted);
+}

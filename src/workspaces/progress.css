@@ -1,0 +1,80 @@
+.wp-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.wp-list p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #62635d;
+  margin: 4px 0 6px;
+}
+.wp-list > button:not(.ml-link) {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--paper);
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.wp-list > button:not(.ml-link):is(:hover, :focus-visible) {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.wp-list button > svg:first-child {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  color: var(--accent-text);
+  background: var(--tint);
+  border-radius: 10px;
+}
+.wp-list button > span {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.38;
+}
+.wp-list small {
+  font-size: 12px;
+  color: var(--accent-text);
+  font-weight: 550;
+}
+.wp-list span span {
+  color: #656660;
+  font-size: 12px;
+}
+.wp-list > .ml-link {
+  justify-self: start;
+}
+.wp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  text-align: center;
+  padding: 30px 14px;
+}
+.wp-empty svg {
+  color: var(--accent-text);
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 480px) {
+  .wp-list > button:not(.ml-link) {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px;
+  }
+  .wp-list button > svg:first-child {
+    width: 26px;
+    height: 26px;
+    padding: 5px;
+  }
+  .wp-list button > svg:last-child {
+    display: none;
+  }
+}

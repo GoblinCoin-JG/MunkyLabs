@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useLayoutEffect } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import {
   Image as Photo,
+  Route,
   Plus,
   Minus,
   Maximize,
@@ -15,6 +16,7 @@ import {
   MoreHorizontal,
   Sparkles,
   Copy,
+  Wrench,
   Trash2,
   PenLine,
   LockKeyhole,
@@ -22,12 +24,16 @@ import {
   Unlink,
   BookOpen,
   Clapperboard,
+  ListChecks,
   Check,
   ImagePlus,
 } from 'lucide-react'
 import { Icon, Modal } from './ui'
 import { chooseImage, note, photo, section, textures, uid, spaceFor } from './model'
 import type { Card, PanelProps } from './types'
+import { NoteText } from './canvas/NoteText'
+import { Paths } from './canvas/CanvasPaths'
+import { withoutCard } from './canvas/paths'
 import './board.css'
 type Point = { x: number; y: number }
 type Transform = Point & { z: number }
@@ -172,8 +178,27 @@ function EditCard({ card, save, close }: { card: Card; save: (c: Card) => void; 
     </Modal>
   )
 }
-type Props = PanelProps & { selected: string; select: (id: string) => void }
-export default function Board({ project: p, update, ask, selected, select, navigate }: Props) {
+type Props = PanelProps & {
+  selected: string
+  select: (id: string) => void
+  openIdea: (card: Card) => void
+  pending: boolean
+  prepare: (request: string) => void
+}
+export default function Board({
+  project: p,
+  update,
+  ask,
+  selected,
+  select,
+  navigate,
+  jump,
+  openIdea,
+  pending,
+  prepare,
+}: Props) {
+  const [reading, read] = useState<Card>()
+  const [paths, openPaths] = useState(false)
   const root = useRef<HTMLDivElement>(null),
     upload = useRef<HTMLInputElement>(null),
     drag = useRef<Drag | null>(null)
@@ -251,7 +276,7 @@ export default function Board({ project: p, update, ask, selected, select, navig
     })
     ro.observe(el)
     const wheel = (e: WheelEvent) => {
-      if (document.querySelector('dialog[open]')) return
+      if (document.querySelector('dialog[open], .work[inert]')) return
       e.preventDefault()
       const b = el.getBoundingClientRect()
       if (e.ctrlKey || e.metaKey || (Math.abs(e.deltaY) > 45 && !e.deltaX))
@@ -264,6 +289,14 @@ export default function Board({ project: p, update, ask, selected, select, navig
       el.removeEventListener('wheel', wheel)
     }
   }, [])
+  useEffect(() => {
+    if (!jump) return
+    const frame = requestAnimationFrame(() => {
+      const target = latest.current.find((c) => c.id === jump.id)
+      if (target) fit([target])
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [jump, portrait])
   function choose(v: Tool) {
     setTool(v)
     showMenu('')
@@ -291,20 +324,19 @@ export default function Board({ project: p, update, ask, selected, select, navig
   }
   function remove(c: Card) {
     if (c.locked) return
-    update(
-      {
-        cards: layout.filter((q) => q.id !== c.id),
-        links: p.links.filter((l) => l.from !== c.id && l.to !== c.id),
-      },
-      'Deleted ' + (c.title || 'drawing'),
+    if (
+      p.links.some((l) => l.requires === c.id && l.from !== c.id && l.to !== c.id) &&
+      !window.confirm('Removing this scene also clears the choices that require a visit to it. Remove it?')
     )
+      return
+    update(withoutCard({ ...p, cards: layout }, c.id), 'Deleted ' + (c.title || 'drawing'))
     choose('pointer')
   }
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (
         (e.target as HTMLElement).closest('input,textarea,select,[contenteditable=true],dialog') ||
-        document.querySelector('dialog[open]')
+        document.querySelector('dialog[open], .work[inert]')
       )
         return
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -324,7 +356,7 @@ export default function Board({ project: p, update, ask, selected, select, navig
     const paste = (e: ClipboardEvent) => {
       if (
         (e.target as HTMLElement).closest('textarea,input,[contenteditable=true]') ||
-        document.querySelector('dialog[open]')
+        document.querySelector('dialog[open], .work[inert]')
       )
         return
       const file = e.clipboardData?.files[0]
@@ -428,11 +460,16 @@ export default function Board({ project: p, update, ask, selected, select, navig
   const selectedCard = cards.find((c) => c.id === selected)
   function actions(c: Card) {
     const inside = Math.min(root.current!.clientWidth - 204, Math.max(12, frame.x + frame.z * (c.x + c.w) - 168))
-    const below = Math.min(root.current!.clientHeight - 306, Math.max(8, frame.y + frame.z * (c.y + 35)))
+    const below = Math.max(8, Math.min(root.current!.clientHeight - 364, frame.y + frame.z * (c.y + 35)))
     return (
       <div
         className="ml-list ml-pop card-menu"
-        style={{ top: below, left: inside }}
+        style={{
+          top: below,
+          left: Math.max(6, inside),
+          maxHeight: Math.max(60, root.current!.clientHeight - below - 8),
+          overflowY: 'auto',
+        }}
         onPointerDown={(e) => e.stopPropagation()}
       >
         {!c.locked && c.kind !== 'drawing' && (
@@ -475,6 +512,10 @@ export default function Board({ project: p, update, ask, selected, select, navig
         >
           <BookOpen />
           Add to design doc
+        </button>
+        <button onClick={() => navigate('doc', undefined, 'production/new/card/' + c.id)}>
+          <ListChecks />
+          Plan a task
         </button>
         <button
           onClick={() => {
@@ -587,6 +628,7 @@ export default function Board({ project: p, update, ask, selected, select, navig
             key={c.id}
             className={'board-card bc-' + c.kind + (selected === c.id ? ' chosen' : '')}
             role="group"
+            data-small={c.h < 144 || c.w < 175 ? true : undefined}
             aria-label={c.title || 'Sketch'}
             style={{
               left: c.x,
@@ -641,7 +683,17 @@ export default function Board({ project: p, update, ask, selected, select, navig
             ) : (
               <>
                 <strong>{c.title}</strong>
-                <div className="bc-content">{c.text}</div>
+                <NoteText card={c} read={() => read(c)} />
+                {c.toolIdea && (
+                  <button
+                    className="bc-open-idea"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => openIdea(c)}
+                  >
+                    <Wrench />
+                    {c.toolIdea.system ? 'Open tool brief' : 'Open game brief'}
+                  </button>
+                )}
                 {c.title === 'Core loop' && (
                   <svg
                     className="mail-doodle"
@@ -674,6 +726,35 @@ export default function Board({ project: p, update, ask, selected, select, navig
           </div>
         ))}
       </div>
+      <button
+        className="ml-btn cp-open"
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => {
+          showMenu('')
+          openPaths(true)
+        }}
+      >
+        <Route />
+        Canvas paths
+      </button>
+      {paths && (
+        <div
+          onPointerDown={(e) => e.stopPropagation()}
+          onDrop={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
+        >
+          <Paths
+            project={p}
+            update={update}
+            initial={selected}
+            pending={pending}
+            close={() => openPaths(false)}
+            prepare={prepare}
+          />
+        </div>
+      )}
       {!p.cards.length && (
         <div className="board-empty" onPointerDown={(e) => e.stopPropagation()}>
           <h2>What are you imagining?</h2>
@@ -697,7 +778,7 @@ export default function Board({ project: p, update, ask, selected, select, navig
             top: Math.max(6, frame.y + selectedCard.y * frame.z - 51),
             left: Math.max(
               75,
-              Math.min(root.current!.clientWidth - 75, frame.x + centre(selectedCard).x * frame.z),
+              Math.min((root.current?.clientWidth ?? innerWidth) - 75, frame.x + centre(selectedCard).x * frame.z),
             ),
           }}
           onPointerDown={(e) => e.stopPropagation()}
@@ -754,7 +835,19 @@ export default function Board({ project: p, update, ask, selected, select, navig
               id: uid(),
               kind: 'palette',
               title: 'Color palette',
-              colors: [p.game.sky, p.game.accent, '#fbd888', '#ffffff', '#284751'],
+              colors:
+                p.concept || p.activeGameId
+                  ? Array.from(
+                      new Set([
+                        p.accent,
+                        p.board,
+                        ...(p.references?.[0]?.colors || []),
+                        '#fbd888',
+                        '#ffffff',
+                        '#284751',
+                      ]),
+                    ).slice(0, 5)
+                  : [p.game.sky, p.game.accent, '#fbd888', '#ffffff', '#284751'],
               x: 0,
               y: 0,
               w: 218,
@@ -786,6 +879,30 @@ export default function Board({ project: p, update, ask, selected, select, navig
           e.target.value = ''
         }}
       />
+      {reading && (
+        <div onPointerDown={(e) => e.stopPropagation()}>
+          <Modal title={reading.title || 'Untitled note'} close={() => read(undefined)}>
+            <div className="bc-reader">{reading.text}</div>
+            <div className="ml-actions">
+              {!reading.locked && (
+                <button
+                  className="ml-btn"
+                  onClick={() => {
+                    change(reading)
+                    read(undefined)
+                  }}
+                >
+                  <Pencil />
+                  Edit note
+                </button>
+              )}
+              <button className="ml-btn primary" onClick={() => read(undefined)}>
+                Done
+              </button>
+            </div>
+          </Modal>
+        </div>
+      )}
       {edit && (
         <div onPointerDown={(e) => e.stopPropagation()}>
           <EditCard card={edit} save={commit} close={() => change(undefined)} />

@@ -11,6 +11,7 @@ export type CodexTask = {
   text: string
   image?: string
   generateImage?: boolean
+  effort?: 'low' | 'medium'
   timeout: number
 }
 
@@ -182,6 +183,7 @@ async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
       'turn/start',
       {
         threadId,
+        ...(task.effort ? { effort: task.effort } : {}),
         environments: [],
         input: [
           { type: 'text', text: task.text, text_elements: [] },

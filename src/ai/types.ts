@@ -25,8 +25,12 @@ export type ToolPlan = {
   presets: { label: string; settings: Partial<GameSettings> }[]
 }
 export type Action =
+  | import('../book/tasks.ts').PlanAction
+  | import('./data.ts').DataAction
+  | import('./data.ts').ToolAction
+  | { type: 'editGame' }
   | { type: 'game'; settings: Partial<GameSettings> }
-  | { type: 'theme'; accent?: string; board?: string }
+  | { type: 'theme'; accent?: string; board?: string; backdrop?: import('../art/scenes').Scenery }
   | { type: 'note'; title: string; text: string; color?: string }
   | { type: 'doc'; title: string; text: string }
   | { type: 'beat'; title: string; text: string }
@@ -34,6 +38,8 @@ export type Action =
   | { type: 'navigate'; space: Space }
 
 export type StudioRequest = {
+  concept?: boolean
+  currentGame?: string
   message: string
   mode: Mode
   project: string
@@ -46,6 +52,7 @@ export type StudioRequest = {
 }
 export type StudioResult = { reply: string; actions: Action[]; source: 'local' | 'codex' }
 export type AIStatus = {
+  background?: boolean
   available: boolean
   checking?: boolean
   provider?: 'codex' | 'api' | 'local'

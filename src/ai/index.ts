@@ -1,7 +1,14 @@
 import type { StudioRequest, StudioResult, AIStatus } from './types.ts'
 import { localReply } from './local.ts'
-import { readPlan, validGeneratedImage } from './validate.ts'
-import { readCartridge, readCartridgeRequest, type CartridgeRequest } from './cartridge.ts'
+import { readRequest, readPlan, validGeneratedImage } from './validate.ts'
+import { readReview, type ReviewInput } from '../book/review.ts'
+import { readTurn, readMove, type Turn } from '../checks/turn.ts'
+import { assessment, type Observation } from '../checks/evidence.ts'
+import { readFeel } from '../custom/feel.ts'
+import { readEditorRequest, readEditorDraft, type EditorRequest } from '../workshop/editorDraft.ts'
+import { readIdeas } from '../workshop/ideas.ts'
+import { parseCheck } from '../checks/model.ts'
+import { readCartridge, readCartridgeSource, readCartridgeRequest, type CartridgeRequest } from './cartridge.ts'
 import type { Cartridge } from '../engine/cartridge/guide.ts'
 
 export * from './types.ts'
@@ -53,7 +60,7 @@ async function send(path: string, body: unknown, signal?: AbortSignal) {
   return data
 }
 
-async function attachment(image: string, signal?: AbortSignal): Promise<string> {
+export async function attachment(image: string, signal?: AbortSignal): Promise<string> {
   if (/^data:image\/(?:png|webp|jpeg);base64,/.test(image) && image.length <= 7000000) return image
   // The sample project ships with static artwork. Resolve only those local paths.
   if (/^\/art\/[a-z0-9-]+\.(?:webp|png|jpe?g)$/i.test(image)) {
@@ -73,6 +80,13 @@ async function attachment(image: string, signal?: AbortSignal): Promise<string> 
   throw new Error('Attach a PNG, JPEG or WebP image under 5 MB.')
 }
 
+export async function prepareChat(request: StudioRequest, signal?: AbortSignal) {
+  signal?.throwIfAborted()
+  const image = request.image ? await attachment(request.image, signal) : undefined
+  const input = readRequest({ ...request, image })
+  if (!input) throw Error('Check the message, project and reference. Use up to 6,000 characters.')
+  return input
+}
 export async function askStudio(
   request: StudioRequest,
   options: { local?: boolean; signal?: AbortSignal } = {},
@@ -80,12 +94,68 @@ export async function askStudio(
   const local = options.local ?? !(await getAIStatus()).available
   options.signal?.throwIfAborted()
   if (local) return localReply(request)
-  const image = request.image ? await attachment(request.image, options.signal) : undefined
-  const result = readPlan(await send('chat', { ...request, image }, options.signal))
+  const input = await prepareChat(request, options.signal)
+  const result = readPlan(await send('chat', input, options.signal))
   if (!result) throw new Error('Codex returned an unsupported plan. Try a smaller request.')
   return result
 }
 
+export async function requestReview(input: ReviewInput, signal: AbortSignal) {
+  const review = readReview(await send('design', input, signal))
+  if (!review) throw Error('The design review could not be read. Try again.')
+  return review
+}
+
+export async function assessCheck(evidence: Observation, image: string | undefined, signal: AbortSignal) {
+  const result = assessment(
+    await send('playtest', { action: 'review', evidence, image }, signal),
+    evidence,
+    !!image,
+  )
+  if (!result) throw Error('The playtest review was incomplete. Your check and game are unchanged.')
+  return result
+}
+
+export async function suggestFeel(source: Cartridge, goal: string, signal: AbortSignal) {
+  const game = readCartridgeSource(source)
+  if (!game) throw Error('Choose a saved game.')
+  const plan = readFeel(await send('feel', { game, goal }, signal), game)
+  if (!plan) throw Error('The proposed settings no longer fit this game.')
+  return plan
+}
+
+export async function draftEditor(input: EditorRequest, signal: AbortSignal) {
+  const request = readEditorRequest(input)
+  if (!request) throw Error('Choose a valid plan and describe what you need in up to 1,800 characters.')
+  const result = readEditorDraft(await send('editor', request, signal), request)
+  if (!result) throw Error('The proposed editor could not be read. Your work is unchanged.')
+  return result
+}
+
+export async function suggestIdeas(source: Cartridge, context: string, focus: string, signal: AbortSignal) {
+  const game = readCartridgeSource(source)
+  if (!game) throw Error('Choose a saved game.')
+  const list = readIdeas(await send('ideas', { game, context, focus }, signal), game)
+  if (!list) throw Error('The suggestions no longer match this game. Try again.')
+  return list
+}
+
+export async function nextMove(input: Turn, image: string | undefined, signal: AbortSignal) {
+  const turn = readTurn(input)
+  if (!turn || (image !== undefined && (!validGeneratedImage(image) || image.length > 900000)))
+    throw Error('The next playtest frame could not be prepared.')
+  const result = readMove(await send('playtest', { action: 'play', turn, image }, signal), turn)
+  if (!result) throw Error('Codex returned an invalid move. Nothing from this request was played.')
+  return result
+}
+
+export async function suggestCheck(source: Cartridge, goal: string, signal: AbortSignal) {
+  const game = readCartridgeSource(source)
+  if (!game) throw Error('Choose another game version.')
+  const check = parseCheck(await send('playtest', { game, goal }, signal))
+  if (!check) throw Error('The playtest could not be read. Try a simpler check.')
+  return check
+}
 export async function generateImage(prompt: string, signal?: AbortSignal): Promise<string> {
   const data = await send('image', { prompt }, signal)
   const { image } = data
@@ -95,14 +165,68 @@ export async function generateImage(prompt: string, signal?: AbortSignal): Promi
   return image
 }
 
-/** An explicit generation request. Chat plans can never create, revise or start cartridges. */
-export async function generateCartridge(request: CartridgeRequest, signal?: AbortSignal): Promise<Cartridge> {
+export type GenerationInput = CartridgeRequest & {
+  media?: Pick<Cartridge, 'models' | 'sounds'>
+  assets?: Cartridge['assets']
+  editor?: Cartridge['editor']
+}
+export async function prepareGeneration(request: GenerationInput, signal?: AbortSignal) {
   signal?.throwIfAborted()
-  const input = readCartridgeRequest(request)
+  const image = request.image ? await attachment(request.image, signal) : undefined
+  const {
+    media = request.previous,
+    assets = request.previous?.assets,
+    editor = request.previous?.editor,
+    previous,
+    ...fields
+  } = request
+  const input = readCartridgeRequest({
+    ...fields,
+    previous: previous && {
+      ...previous,
+      assets: undefined,
+      models: undefined,
+      sounds: undefined,
+      editor: undefined,
+    },
+    models: media?.models?.map(({ key, title }) => ({ key, title })),
+    sounds: media?.sounds?.map(({ key, title }) => ({ key, title })),
+    system: editor?.system,
+    inputs: editor?.inputs,
+    editableInputs: editor?.editableInputs,
+    sprites: assets?.map(({ key, title, sheet }) => ({ key, title, sheet })),
+    image,
+  })
   if (!input) throw new Error('Check the selected version and enter a request of 1–6,000 characters.')
-  const data = readCartridge(await send('cartridge', input, signal))
-  if (!data || (input.previous && input.previous.id !== data.id)) {
+  return input
+}
+
+export function attachLocalData(
+  request: Pick<GenerationInput, 'assets' | 'media' | 'editor' | 'kind' | 'previous'>,
+  response: Cartridge,
+) {
+  const {
+    media = request.previous,
+    assets = request.previous?.assets,
+    editor = request.previous?.editor,
+  } = request
+  const data = readCartridge({
+    ...response,
+    models: media?.models?.length ? media.models : undefined,
+    sounds: media?.sounds?.length ? media.sounds : undefined,
+    assets: assets?.length ? assets : undefined,
+    editor: request.kind === 'tool' ? editor : undefined,
+    systems: request.kind === 'game' ? response.systems : undefined,
+  })
+  if (!data || (request.previous && request.previous.id !== data.id)) {
     throw new Error('Codex returned an invalid prototype. Your previous version is unchanged.')
   }
   return data
+}
+
+/** An explicit generation request. Chat plans can never create, revise or start cartridges. */
+export async function generateCartridge(request: GenerationInput, signal?: AbortSignal): Promise<Cartridge> {
+  const input = await prepareGeneration(request, signal)
+  const response = await send('cartridge', input, signal)
+  return attachLocalData(request, response)
 }

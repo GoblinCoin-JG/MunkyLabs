@@ -1,5 +1,6 @@
 import type { Action, GameSettings, StudioRequest, StudioResult, Space } from './types.ts'
 import { bound } from './validate.ts'
+import { suggestTheme } from '../art/scenes.ts'
 import { toolFor } from './tools.ts'
 
 // These are local studio commands, deliberately not represented as model responses.
@@ -240,17 +241,37 @@ export function localReply(req: StudioRequest): StudioResult {
   if (
     /\b(summariz?e|summarise|summary|recap|describe my game|what (?:is|am i) (?:my game|building))\b/.test(text)
   ) {
-    return reply(summarize(req))
+    if (req.concept)
+      return reply(
+        [
+          req.project,
+          req.context?.split('\n')[0],
+          'Still in preproduction. Choose Build game when you’re ready to prototype.',
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+      )
+    return reply(req.currentGame || summarize(req))
   }
   if (/^(?:for the storyboard beat|review |explore this|how would you bring)/.test(text)) {
     const subject = original.match(/“(.{1,80}?)”/)?.[1] || req.focus?.slice(0, 80) || 'This idea'
+    if (req.concept)
+      return reply(
+        'Describe the first choice the player will make. Add a storyboard beat or ask Codex to explore it.',
+      )
+    if (req.currentGame)
+      return reply('Playtest “' + req.project + '” and check whether the goal is clear before the first input.')
     const test =
       game.kind === 'puzzle'
         ? 'Try the smallest grid first. Watch which move a new player makes without a hint.'
         : 'Start one approach before the moment. Can a new player spot the target? Try it again at a lower speed and compare.'
     return reply('A playtest for “' + subject + '”\n' + test)
   }
-  if (/^(?:suggest|brainstorm|inspire|give me (?:some )?ideas|next steps|what should)/.test(text)) {
+  if (
+    !req.concept &&
+    !req.currentGame &&
+    /^(?:suggest|brainstorm|inspire|give me (?:some )?ideas|next steps|what should)/.test(text)
+  ) {
     return reply(
       'One possible sequence for ' +
         req.project +
@@ -318,10 +339,14 @@ export function localReply(req: StudioRequest): StudioResult {
   }
   if (/^(what|why|how|should|where|when|do you|can i)\b/.test(text) || /\b(?:help|commands)\b/.test(text)) {
     return reply(
-      'Local commands work without a connection. Try “Add a note about the harbor”, “Create a lighting tool”, “Try a sunset sky”, “Add a delivery stop” or “Summarize my game”. Connect Codex for design advice and image review.',
+      req.concept || req.currentGame
+        ? 'Try “Add a note about the goal”, “Open the storyboard”, or “Summarize my game”. Connect Codex for custom mechanics and visual feedback.'
+        : 'Local commands work without a connection. Try “Add a note about the harbor”, “Create a lighting tool”, “Try a sunset sky”, “Add a delivery stop” or “Summarize my game”. Connect Codex for design advice and image review.',
     )
   }
   if (
+    !req.concept &&
+    !req.currentGame &&
     /\b(?:mission|quest|storyboard|story beats|delivery stop|story beat|waypoint)\b/.test(text) &&
     !/\b(tool|lab)\b/.test(text)
   ) {
@@ -350,6 +375,11 @@ export function localReply(req: StudioRequest): StudioResult {
   }
 
   if (/\b(?:tools?|lab|desk|designer|tuner|panel|sliders?|simulator|workbench)\b/.test(text)) {
+    if (req.concept) return reply('Design a custom tool in Tool workshop.', [{ type: 'navigate', space: 'tools' }])
+    if (req.currentGame)
+      return reply('Open Tool workshop to create a custom tool. Use Playtest to adjust your game’s controls.', [
+        { type: 'navigate', space: 'tools' },
+      ])
     const tool = toolFor(original, game)
     return tool
       ? reply(tool.title + ' pairs ' + tool.keys.join(', ') + ' with three presets to compare in Tools.', [
@@ -359,7 +389,7 @@ export function localReply(req: StudioRequest): StudioResult {
           'Local tools use the current game’s controls. Try “Create a lighting tool” or specify controls like goal and seed.',
         )
   }
-  if (/\b(theme|studio|board|workspace|interface|ui|canvas background)\b/.test(text)) {
+  if (/\b(theme|studio|board|workspace|interface|ui|canvas background|scenery|backdrop)\b/.test(text)) {
     let paint = color(text)
     if (!paint) {
       if (/sunset|dusk|warm|autumn/.test(text)) paint = '#dc6237'
@@ -367,11 +397,32 @@ export function localReply(req: StudioRequest): StudioResult {
       else if (/sea|sky|coast|cool/.test(text)) paint = '#22789e'
       else if (/botanic|garden|nature/.test(text)) paint = '#33825a'
     }
-    if (paint)
-      return reply('A studio color update. Game colors stay the same.', [
-        { type: 'theme', accent: paint, board: tint(paint, 0.075) },
-      ])
+    const style = suggestTheme(text)
+    const scenery =
+      /\b(theme|scenery|backdrop)\b/.test(text) && (style.scene !== 'hills' || /\b(hills?|daylight)\b/.test(text))
+        ? style.scene
+        : undefined
+    if (!paint && scenery && !/\b(backdrop|scenery)\b/.test(text)) paint = style.accent
+    if (paint || scenery)
+      return reply(
+        scenery
+          ? 'A new studio style. Your cover still takes priority.'
+          : 'A studio color update. Game colors stay the same.',
+        [
+          {
+            type: 'theme',
+            ...(paint ? { accent: paint, board: tint(paint, 0.075) } : {}),
+            ...(scenery ? { backdrop: scenery } : {}),
+          },
+        ],
+      )
   }
+  if (req.currentGame)
+    return reply('Adjust the current game’s controls in Playtest or connect Codex for source edits.')
+  if (req.concept)
+    return reply(
+      'Choose Build game to create a playable prototype with Codex. You can also add notes or work on your design document here.',
+    )
   const settings = gameChange(text, game)
   if (Object.keys(settings).length) {
     const actions: Action[] = [{ type: 'game', settings }]

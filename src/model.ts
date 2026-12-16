@@ -17,6 +17,26 @@ export const kinds: Record<GameKind, string> = {
   platformer: '2D Platformer',
   puzzle: 'Logic puzzle',
 }
+export function currentGame(p: Project) {
+  return p.cartridges?.find((c) => c.kind === 'game' && c.id === p.activeGameId)
+}
+
+export function gameLabel(p: Project) {
+  return p.concept ? 'Concept' : p.activeGameId ? 'Custom game' : kinds[p.game.kind]
+}
+
+export function gamePatch(p: Project, source: NonNullable<Project['cartridges']>[number]) {
+  if (source.kind !== 'game') throw Error('Only games can be used for playtesting.')
+  const entries = p.cartridges || []
+  const current = currentGame(p)
+  const item = { ...source, id: current?.id ?? source.id }
+  if (!current && entries.some((c) => c.id === item.id)) throw Error('This source ID is already in use.')
+  return {
+    concept: undefined,
+    activeGameId: item.id,
+    cartridges: current ? entries.map((c) => (c === current ? item : c)) : [...entries, item],
+  }
+}
 export const textures = ['#ffefad', '#ffd7b5', '#d7ecd3', '#c9e7f4', '#eadcfb', '#ffd5df']
 export const library = [
   {
@@ -62,6 +82,24 @@ export const photo = (title: string, image: string, x = 0, y = 0, w = 340, h = 2
   w,
   h,
 })
+export function startingGame(name: string, kind: GameKind, accent: string): Project['game'] {
+  return {
+    title: name,
+    kind,
+    speed: 1,
+    gravity: 1,
+    turning: 1,
+    boost: 1,
+    density: 1,
+    goal: kind === 'puzzle' ? 8 : 5,
+    seed: 42,
+    sky: '#86cce7',
+    accent,
+    timeOfDay: 'day',
+    collectible: kind === 'platformer' ? 'gem' : 'letter',
+  }
+}
+
 export function createProject(
   name: string,
   description: string,
@@ -70,7 +108,6 @@ export function createProject(
   board = '#f7f7f4',
   mode: Mode = 'Collaborator',
 ): Project {
-  const puzzle = kind === 'puzzle'
   return {
     id: uid(),
     name,
@@ -81,21 +118,7 @@ export function createProject(
     font: 'Inter',
     cover: '',
     sections: description ? [section('Creative vision', description)] : [],
-    game: {
-      title: name,
-      kind,
-      speed: 1,
-      gravity: 1,
-      turning: 1,
-      boost: 1,
-      density: 1,
-      goal: puzzle ? 8 : 5,
-      seed: 42,
-      sky: '#86cce7',
-      accent,
-      timeOfDay: 'day',
-      collectible: kind === 'platformer' ? 'gem' : 'letter',
-    },
+    game: startingGame(name, kind, accent),
     beats: [],
     messages: [],
     cards: description ? [note('The idea', description)] : [],
@@ -104,6 +127,16 @@ export function createProject(
     log: [{ at: Date.now(), reason: 'Created ' + name }],
   }
 }
+export function createConcept(
+  name: string,
+  description: string,
+  accent?: string,
+  board?: string,
+  mode?: Mode,
+): Project {
+  return { ...createProject(name, description, 'flight2d', accent, board, mode), concept: true }
+}
+
 export function windward(): Project {
   const p = createProject(
     'Windward',
@@ -217,6 +250,14 @@ export function spaceFor(cards: Card[], w: number, h: number) {
 
 export function actionLabel(a: Action) {
   switch (a.type) {
+    case 'planWork':
+      return 'Production plan · ' + a.steps.length + (a.steps.length === 1 ? ' task' : ' tasks')
+    case 'designTool':
+      return 'Design a custom tool'
+    case 'editData':
+      return 'Review game data'
+    case 'editGame':
+      return 'Edit current game'
     case 'navigate':
       return 'Open ' + views[a.space]
     case 'game':
@@ -224,7 +265,7 @@ export function actionLabel(a: Action) {
         .map(([k, v]) => k + ' → ' + v)
         .join(', ')
     case 'theme':
-      return 'Studio colors · ' + [a.accent, a.board].filter(Boolean).join(' / ')
+      return 'Studio style · ' + [a.backdrop, a.accent, a.board].filter(Boolean).join(' / ')
     case 'doc':
       return 'Design doc · ' + a.title
     case 'note':
@@ -236,10 +277,28 @@ export function actionLabel(a: Action) {
   }
 }
 
+export function sectionName(title: string) {
+  return title
+    .normalize('NFKC')
+    .replace(/[\u200b\ufeff]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+}
+
 export function applyPlan(p: Project, actions: Action[]) {
   let view: View | undefined, tool: string | undefined
   const patch: Partial<Project> = {}
   for (const a of actions) {
+    if (a.type === 'planWork') throw Error('Review production tasks before adding them to the plan.')
+    if (
+      a.type === 'editGame' ||
+      a.type === 'editData' ||
+      a.type === 'designTool' ||
+      ((p.activeGameId || p.concept) &&
+        (a.type === 'tool' || (a.type === 'game' && Object.keys(a.settings).some((k) => k !== 'title'))))
+    )
+      throw Error('The game has changed. Ask Codex to edit the current game.')
     switch (a.type) {
       case 'game':
         patch.game = { ...p.game, ...patch.game, ...a.settings }
@@ -248,6 +307,7 @@ export function applyPlan(p: Project, actions: Action[]) {
       case 'theme':
         if (a.accent) patch.accent = a.accent
         if (a.board) patch.board = a.board
+        if (a.backdrop) patch.backdrop = a.backdrop
         break
       case 'navigate':
         view = a.space
@@ -259,8 +319,14 @@ export function applyPlan(p: Project, actions: Action[]) {
         break
       case 'doc': {
         const current = patch.sections || p.sections
-        const s = current.find((x) => x.title.toLowerCase() === a.title.toLowerCase())
-        if (s?.locked) throw Error('“' + s.title + '” is locked. Unlock this section to change it.')
+        const name = sectionName(a.title)
+        if (!name) throw Error('Choose a section title.')
+        const matches = current.filter((x) => sectionName(x.title) === name)
+        const locked = matches.find((s) => s.locked)
+        if (locked) throw Error('“' + locked.title + '” is locked. Unlock this section to change it.')
+        if (matches.length > 1)
+          throw Error('More than one section has this name. Rename one in the design doc first.')
+        const s = matches[0]
         patch.sections = s
           ? current.map((x) => (x === s ? { ...s, body: a.text, status: 'Proposed' } : x))
           : [...current, section(a.title, a.text)]
@@ -280,7 +346,7 @@ export function applyPlan(p: Project, actions: Action[]) {
   return { patch, view, tool }
 }
 
-export function fileData(file: File | Blob, limit = 1536): Promise<string> {
+export function fileData(file: File | Blob, limit = 1536, png = false): Promise<string> {
   return new Promise((resolve, reject) => {
     const el = new Image()
     const url = URL.createObjectURL(file)
@@ -291,7 +357,7 @@ export function fileData(file: File | Blob, limit = 1536): Promise<string> {
       canvas.width = Math.max(1, el.naturalWidth * f)
       canvas.height = Math.max(1, el.naturalHeight * f)
       canvas.getContext('2d')!.drawImage(el, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/webp', 0.86))
+      resolve(png ? canvas.toDataURL('image/png') : canvas.toDataURL('image/webp', 0.86))
     }
     el.onerror = () => {
       URL.revokeObjectURL(url)

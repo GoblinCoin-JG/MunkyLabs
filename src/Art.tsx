@@ -6,6 +6,7 @@ import {
   Check,
   Columns2,
   ImagePlus,
+  Library,
   Maximize2,
   Palette,
   Pipette,
@@ -16,16 +17,24 @@ import {
   Upload,
 } from 'lucide-react'
 import { generateImage, type AIStatus } from './ai'
-import { chooseImage, library, photo, section, spaceFor, uid } from './model'
+import { chooseImage, library, photo, section, sectionName, spaceFor, uid } from './model'
 import type { Card, PanelProps, Project } from './types'
 import { Modal, Icon, CodexLogo } from './ui'
 import { extract, pick } from './art/colors'
+import { GamePaletteDialog, Swatches } from './art/GamePalette'
+import MediaPanel from './custom/Media'
+import { paletteText } from './art/palette'
 import './art/art.css'
 
 type Reference = NonNullable<Project['references']>[number]
-type ArtProps = PanelProps & { status: AIStatus; connect: () => void }
+type ArtProps = PanelProps & {
+  status: AIStatus
+  connect: () => void
+  hasPreview: boolean
+  prepare: (prompt: string) => void
+}
 
-function gallery(project: Project) {
+function gallery(project: Project, includeSamples: boolean) {
   const images = new Map<string, Reference>()
   function add(ref: Reference) {
     if (ref.image && !images.has(ref.image)) images.set(ref.image, ref)
@@ -40,12 +49,28 @@ function gallery(project: Project) {
         colors: colors || library.find((i) => i.image === image)?.colors || [],
       })
   }
-  library.forEach((art) => add({ ...art, id: art.image }))
+  for (const beat of project.beats)
+    if (beat.image) add({ id: 'frame-' + beat.id, image: beat.image, title: beat.title, colors: [] })
   add({ id: 'cover', image: project.cover, title: 'Project cover', colors: [] })
+  for (const c of project.cartridges ?? [])
+    for (const a of c.assets ?? []) {
+      add({ id: 'build/' + c.id + '/' + a.key, title: a.title, image: a.image, colors: [] })
+    }
+  if (includeSamples) library.forEach((art) => add({ ...art, id: art.image }))
   return [...images.values()]
 }
 
-function ArtPrint({ art, studio, report }: { art: Reference; studio: PanelProps; report: (s: string) => void }) {
+function ArtPrint({
+  art,
+  studio,
+  report,
+  openPalette,
+}: {
+  art: Reference
+  studio: PanelProps
+  report: (s: string) => void
+  openPalette: (samples: string[]) => void
+}) {
   const { project: p, ask, update, navigate } = studio
   const [colors, setColors] = useState(art.colors)
   const [sampling, sample] = useState(false)
@@ -91,7 +116,7 @@ function ArtPrint({ art, studio, report }: { art: Reference; studio: PanelProps;
     const ref = { id: uid(), image: art.image, title, colors }
     const keep = !stored && !library.some((l) => l.image === art.image)
     update(
-      { cover: art.image, ...(keep ? { references: [ref, ...(p.references || [])] } : {}) },
+      { cover: art.image, coverFocus: undefined, ...(keep ? { references: [ref, ...(p.references || [])] } : {}) },
       'Set “' + title + '” as project cover',
     )
     report('Project cover updated')
@@ -192,6 +217,13 @@ function ArtPrint({ art, studio, report }: { art: Reference; studio: PanelProps;
         )}
         <div className="ml-art-buttons">
           <button
+            className="ml-btn ml-use-palette"
+            disabled={!colorsShown.length}
+            onClick={() => openPalette(colorsShown)}
+          >
+            <Pipette /> Use in game palette
+          </button>
+          <button
             className="ml-btn"
             disabled={!colorsShown.length}
             onClick={() =>
@@ -255,12 +287,31 @@ function ArtPrint({ art, studio, report }: { art: Reference; studio: PanelProps;
 export default function Art(props: ArtProps) {
   const { project: p, update, ask, status, connect, navigate } = props
   const canGenerate = status.available && status.images !== false
-  const art = gallery(p)
-  const [chosen, choose] = useState(art.find((a) => a.image === p.cover)?.id || art[0].id)
+  const [samples, includeSamples] = useState(false)
+  const art = gallery(p, samples)
+  const [chosen, choose] = useState(art.find((a) => a.image === p.cover)?.id || art[0]?.id)
   const [opponent, setOpponent] = useState<string>()
+  const [media, openMedia] = useState<string>()
+  const librarySize = (p.mediaLibrary?.models?.length ?? 0) + (p.mediaLibrary?.sounds?.length ?? 0)
+  const [samplesForGame, openPalette] = useState<string[]>()
+  useEffect(() => {
+    if (props.jump) {
+      if (props.jump.id.startsWith('media/')) {
+        openMedia(props.jump.id.slice(6))
+        return
+      }
+      if (props.jump.id === 'palette/game') {
+        openPalette([])
+        return
+      }
+      choose(props.jump.id)
+      setOpponent(undefined)
+    }
+  }, [props.jump])
   const active = art.find((a) => a.id === chosen) || art[0]
   const other = art.find((a) => a.id === opponent && a !== active)
-  const existing = p.sections.find((s) => s.title.toLowerCase() === 'art direction')
+  const matchesByTitle = p.sections.filter((s) => sectionName(s.title) === 'art direction')
+  const existing = matchesByTitle.find((s) => s.locked) || matchesByTitle[0]
   const [draft, write] = useState<string>()
   const saved = p.artNotes ?? existing?.body ?? ''
   const notes = draft ?? saved
@@ -280,7 +331,7 @@ export default function Art(props: ArtProps) {
   }, [message])
   useEffect(() => {
     strip.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [active.id])
+  }, [active?.id])
 
   function close() {
     request.current?.abort()
@@ -358,7 +409,7 @@ export default function Art(props: ArtProps) {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault()
-        if (!dialog) upload(e.dataTransfer.files[0])
+        if (!dialog && !samplesForGame) upload(e.dataTransfer.files[0])
       }}
     >
       <div className="ml-art-body">
@@ -389,7 +440,17 @@ export default function Art(props: ArtProps) {
                   return
                 }
                 if (!prompt)
-                  setPrompt(('Concept art for ' + p.name + '. ' + p.description + '\n' + notes).slice(0, 4000))
+                  setPrompt(
+                    (
+                      'Concept art for ' +
+                      p.name +
+                      '. ' +
+                      (p.gamePalette ? 'Game palette · ' + paletteText(p.gamePalette) + '\n' : '') +
+                      p.description +
+                      '\n' +
+                      notes
+                    ).slice(0, 4000),
+                  )
                 setDialog('generate')
               }}
             >
@@ -407,70 +468,118 @@ export default function Art(props: ArtProps) {
             .
           </p>
         )}
-        <div className="ml-art-gallery" ref={strip}>
-          {art.map((item, i) => (
-            <button
-              key={item.id}
-              title={item.title}
-              aria-label={item.title}
-              aria-pressed={item === active || item === other}
-              onClick={() => {
-                if (other && item !== active) setOpponent(item.id)
-                else choose(item.id)
+        <button className="gp-open" onClick={() => openPalette([])} aria-label="Game palette">
+          <Palette />
+          <b>Game palette</b>
+          {p.gamePalette ? <Swatches palette={p.gamePalette} /> : <span>Choose colors for your game</span>}
+          <ArrowUpRight />
+        </button>
+        <button className="gp-open" onClick={() => openMedia('library')} aria-label="Model and sound library">
+          <Library />
+          <b>Model and sound library</b>
+          <span>
+            {librarySize
+              ? librarySize + (librarySize === 1 ? ' file' : ' files') + ' in this project'
+              : 'Collect files for games and tools'}
+          </span>
+          <ArrowUpRight />
+        </button>
+        <div className="ml-art-options">
+          <span>{p.name}</span>
+          <label>
+            <input
+              type="checkbox"
+              checked={samples}
+              onChange={(e) => {
+                includeSamples(e.target.checked)
+                setOpponent(undefined)
               }}
-            >
-              <img alt="" src={item.image} />
-              {item.image === p.cover && <Star fill="currentColor" />}
-              {other && (item === active || item === other) && <b>{item === active ? 'A' : 'B'}</b>}
-              <span>{String(i + 1).padStart(2, '0')}</span>
-            </button>
-          ))}
-          <button
-            className="ml-art-upload"
-            title="Add a reference image"
-            aria-label="Add a reference image"
-            disabled={working}
-            onClick={() => input.current?.click()}
-          >
+            />{' '}
+            Show sample art
+          </label>
+        </div>
+        {active ? (
+          <>
+            <div className="ml-art-gallery" ref={strip}>
+              {art.map((item, i) => (
+                <button
+                  key={item.id}
+                  title={item.title}
+                  aria-label={item.title}
+                  aria-pressed={item === active || item === other}
+                  onClick={() => {
+                    if (other && item !== active) setOpponent(item.id)
+                    else choose(item.id)
+                  }}
+                >
+                  <img alt="" src={item.image} />
+                  {item.image === p.cover && <Star fill="currentColor" />}
+                  {other && (item === active || item === other) && <b>{item === active ? 'A' : 'B'}</b>}
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                </button>
+              ))}
+              <button
+                className="ml-art-upload"
+                title="Add a reference image"
+                aria-label="Add a reference image"
+                disabled={working}
+                onClick={() => input.current?.click()}
+              >
+                <ImagePlus />
+              </button>
+            </div>
+            <div className="ml-art-row ml-art-comparison">
+              {other ? (
+                <button
+                  className="ml-btn"
+                  onClick={() => {
+                    choose(other.id)
+                    setOpponent(active.id)
+                  }}
+                >
+                  <ArrowLeftRight />
+                  Swap
+                </button>
+              ) : (
+                <span className="ml-art-label">
+                  {active.image === p.cover
+                    ? 'Project cover'
+                    : library.some((a) => a.image === active.image)
+                      ? 'Studio collection'
+                      : 'Project reference'}
+                </span>
+              )}
+              {other && <span>Select a thumbnail to change B</span>}
+              <button
+                className="ml-btn"
+                aria-pressed={!!other}
+                disabled={art.length < 2}
+                title={art.length < 2 ? 'Add a second reference to compare' : undefined}
+                onClick={() => setOpponent(other ? undefined : art.find((a) => a !== active)!.id)}
+              >
+                <Columns2 />
+                {other ? 'Done' : 'Compare'}
+              </button>
+            </div>
+            <div className={'ml-art-display' + (other ? ' comparing' : '')}>
+              {[active, ...(other ? [other] : [])].map((item) => (
+                <ArtPrint key={item.id} art={item} studio={props} report={report} openPalette={openPalette} />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="ml-art-empty">
             <ImagePlus />
-          </button>
-        </div>
-        <div className="ml-art-row ml-art-comparison">
-          {other ? (
-            <button
-              className="ml-btn"
-              onClick={() => {
-                choose(other.id)
-                setOpponent(active.id)
-              }}
-            >
-              <ArrowLeftRight />
-              Swap
+            <h3>Find the look of your game</h3>
+            <p>
+              Drop in a reference or capture a storyboard frame. Sample its colors, compare ideas and set a cover
+              for your studio.
+            </p>
+            <button className="ml-btn" disabled={working} onClick={() => input.current?.click()}>
+              <Upload /> Add a reference image
             </button>
-          ) : (
-            <span className="ml-art-label">
-              {active.image === p.cover
-                ? 'Project cover'
-                : library.some((a) => a.image === active.image)
-                  ? 'Studio collection'
-                  : 'Project reference'}
-            </span>
-          )}
-          {other && <span>Select a thumbnail to change B</span>}
-          <button
-            className="ml-btn"
-            aria-pressed={!!other}
-            onClick={() => setOpponent(other ? undefined : art.find((a) => a !== active)!.id)}
-          >
-            <Columns2 />
-            {other ? 'Done' : 'Compare'}
-          </button>
-        </div>
-        <div className={'ml-art-display' + (other ? ' comparing' : '')}>
-          {[active, ...(other ? [other] : [])].map((item) => (
-            <ArtPrint key={item.id} art={item} studio={props} report={report} />
-          ))}
-        </div>
+          </div>
+        )}
         <div className="ml-art-notes">
           <div className="ml-art-row">
             <h3>Art direction notes</h3>
@@ -480,9 +589,9 @@ export default function Art(props: ArtProps) {
                 ask(
                   'Build an art direction brief for ' +
                     p.name +
-                    ' based on this image and these notes.\n' +
+                    (active ? ' based on this image and these notes.\n' : ' using these notes.\n') +
                     notes.slice(0, 3000),
-                  active.image,
+                  active?.image,
                 )
               }
             >
@@ -520,6 +629,28 @@ export default function Art(props: ArtProps) {
           </div>
         </div>
       </div>
+      {media && (
+        <MediaPanel
+          project={p}
+          owner="library"
+          initial={media}
+          items={p.mediaLibrary ?? {}}
+          original={p.mediaLibrary ?? {}}
+          close={() => openMedia(undefined)}
+          save={(next) => {
+            const any = !!(next.models?.length || next.sounds?.length)
+            update(
+              { mediaLibrary: any ? next : undefined },
+              'Updated model and sound library',
+              'Before library edit',
+            )
+            report(any ? 'Saved in this project' : 'Library cleared')
+          }}
+        />
+      )}
+      {samplesForGame && (
+        <GamePaletteDialog {...props} initial={samplesForGame} close={() => openPalette(undefined)} />
+      )}
       {message && (
         <div className="ml-art-message" role="status">
           {message}

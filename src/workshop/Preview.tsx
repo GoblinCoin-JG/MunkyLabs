@@ -5,9 +5,14 @@ import type { GameConfig, Controller, GameStatus } from '../engine'
 import type { PanelProps } from '../types'
 import { capture } from '../director/drawing'
 
-type PreviewProps = Pick<PanelProps, 'ask'> & { game: GameConfig; prompt: string; busy: boolean }
+type PreviewProps = Partial<Pick<PanelProps, 'ask'>> & {
+  game: GameConfig
+  prompt: string
+  busy: boolean
+  onReady?: (value: boolean) => void
+}
 
-export function Preview({ game, prompt, ask, busy }: PreviewProps) {
+export function Preview({ game, prompt, ask, busy, onReady }: PreviewProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const engine = useRef<Controller | null>(null)
   const [paused, setPaused] = useState(false)
@@ -29,31 +34,45 @@ export function Preview({ game, prompt, ask, busy }: PreviewProps) {
         )
       })
       setError('')
+      onReady?.(true)
     } catch {
+      onReady?.(false)
       setError('The preview could not start. Check graphics support or try again.')
     }
     return () => {
       engine.current?.destroy()
       engine.current = null
     }
-  }, [retry])
+  }, [retry, onReady])
   useEffect(() => {
     if (JSON.stringify(game) === JSON.stringify(configured.current)) return
-    const id = setTimeout(() => {
-      engine.current?.configure({
-        turning: 1,
-        boost: 1,
-        density: 1,
-        timeOfDay: 'day',
-        collectible: 'letter',
-        waypoints: undefined,
-        objective: undefined,
-        ...game,
-      })
-      configured.current = game
-    }, 90)
+    function apply() {
+      try {
+        engine.current?.configure({
+          turning: 1,
+          boost: 1,
+          density: 1,
+          timeOfDay: 'day',
+          collectible: 'letter',
+          waypoints: undefined,
+          level: undefined,
+          objective: undefined,
+          ...game,
+        })
+        configured.current = game
+      } catch {
+        configured.current = game
+        onReady?.(false)
+        setError('The preview could not update. Restart it or try another template.')
+      }
+    }
+    if (onReady) {
+      apply()
+      return
+    }
+    const id = setTimeout(apply, 90)
     return () => clearTimeout(id)
-  }, [game, retry])
+  }, [game, retry, onReady])
   useEffect(() => {
     engine.current?.pause(paused || busy)
   }, [paused, busy, retry])
@@ -87,17 +106,19 @@ export function Preview({ game, prompt, ask, busy }: PreviewProps) {
               )}
             </div>
             <div className="ws-capture">
-              <button
-                title="Ask Codex about this frame"
-                aria-label="Ask Codex about this frame"
-                onClick={() => {
-                  const frame = capture(canvas.current!)
-                  if (!puzzle) setPaused(true)
-                  ask(prompt, frame)
-                }}
-              >
-                <Camera />
-              </button>
+              {ask && (
+                <button
+                  title="Ask Codex about this frame"
+                  aria-label="Ask Codex about this frame"
+                  onClick={() => {
+                    const frame = capture(canvas.current!)
+                    if (!puzzle) setPaused(true)
+                    ask(prompt, frame)
+                  }}
+                >
+                  <Camera />
+                </button>
+              )}
               {!puzzle && (
                 <button
                   title={paused ? 'Resume' : 'Pause'}

@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { exercise } from './harness.mjs'
+import { farm } from './fixtures/systems.ts'
+await exercise(
+  'sheet',
+  farm,
+  async ({ page, click, nav, button, save, store, game, load, sample, requests, offline, shot }) => {
+    const dialog = (title) => page.getByRole('dialog', { name: title, exact: true })
+    const fits = async (host) =>
+      assert.ok(await host.locator('.ml-inner').evaluate((e) => e.scrollWidth <= e.clientWidth + 1))
+    await nav('Tool workshop')
+    await click('Plan an editor')
+    await click('From spreadsheet')
+    const plan = dialog('Plan from a spreadsheet')
+    await plan.getByLabel('Editor name').fill('Festival seeds')
+    await plan
+      .getByLabel('Spreadsheet cells')
+      .fill(
+        'Seed\tEarned coins\tGrows in\tTint\tUnlocked\nBluebell\t4\tSpring\t#7d8fd4\tyes\nLupin\t6\tSummer\t#9c88fd\tno\nClover\t3\tSpring\t#69be80\tyes',
+      )
+    assert.equal(await plan.getByLabel('Type for Earned coins').inputValue(), 'number')
+    await plan.getByLabel('Type for Grows in').selectOption('choice')
+    await shot('inferred')
+    await click('Create editor plan', plan)
+    const created = page.getByRole('dialog', { name: /Plan an editor ·/ })
+    assert.equal(await created.getByLabel('Seed row 2', { exact: true }).inputValue(), 'Lupin')
+    await save('Save plan', created)
+    const next = await load()
+    assert.equal(next.editorPlans[0].value[1].unlocked, false)
+    assert.deepEqual(next.editorPlans[0].fields[2].options, ['Spring', 'Summer'])
+    assert.deepEqual(await game(), farm)
+    await nav('Crop catalog')
+    await click('Spreadsheet')
+    const modal = dialog('Spreadsheet · Crop catalog')
+    const text = modal.getByLabel('Spreadsheet cells')
+    await modal.getByLabel('Import as').selectOption('match')
+    await text.fill('Crop,Sale price\nMint,31')
+    await modal.getByRole('alert').filter({ hasText: '1 to 30' }).waitFor()
+    assert.ok(await button('Use in draft', modal).isDisabled())
+    await text.fill('Crop,Sale price\nMint,9\nMint,6')
+    await modal.getByRole('alert').filter({ hasText: 'unique' }).waitFor()
+    await text.fill('Item,Value\nPlum,7\nMint,12')
+    await modal.getByLabel('Column for Crop').selectOption('0')
+    await modal.getByLabel('Column for Sale price').selectOption('1')
+    await text.fill('Item,Value\nPlum,7\nMint,32')
+    await modal.getByRole('alert').filter({ hasText: '1 to 30' }).waitFor()
+    await text.fill('Item,Value\nPlum,7\nMint,12')
+    assert.equal(await modal.locator('td[data-changed=true]').count(), 2)
+    await shot('match')
+    await page.setViewportSize({ width: 360, height: 720 })
+    await fits(modal)
+    await button('Use in draft', modal).scrollIntoViewIfNeeded()
+    await shot('phone')
+    await click('Use in draft', modal)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const price = page.getByLabel('Sale price row 1')
+    assert.equal(await price.inputValue(), '12')
+    await click('Spreadsheet')
+    const [download] = await Promise.all([page.waitForEvent('download'), click('Export CSV', modal)])
+    const buffer = await readFile(await download.path())
+    assert.ok(buffer.toString().includes('"Mint","12"'))
+    await click('Cancel', modal)
+    await click('Undo tool edit')
+    assert.equal(await price.inputValue(), '4')
+    await click('Spreadsheet')
+    await modal
+      .locator('input[type=file]')
+      .setInputFiles({ name: download.suggestedFilename(), mimeType: 'text/csv', buffer })
+    await modal.getByLabel('Import as').selectOption('replace')
+    await modal.getByText('2 changed or new', { exact: false }).waitFor()
+    await click('Use in draft', modal)
+    assert.equal(await price.inputValue(), '12')
+    assert.equal((await game()).systems[0].value[0].price, 4)
+    await page.reload()
+    await nav('Crop catalog')
+    assert.equal(await price.inputValue(), '12')
+    await click('Test in game')
+    const review = page.getByRole('dialog')
+    await review.locator('.gs-player').filter({ hasText: 'Mint · 12 coins' }).waitFor()
+    await click('Review changes', review)
+    await save('Apply to game', review)
+    const latest = await game()
+    assert.equal(latest.code, farm.code)
+    assert.deepEqual(
+      latest.systems[0].value.map((v) => v.price),
+      [12, 7, 6],
+    )
+    const versions = (await store.list()).projects[0].versions
+    assert.equal(versions.length, 2)
+    assert.deepEqual(await game(versions[0].id), farm)
+    await nav('Market route')
+    await click('Spreadsheet')
+    const route = dialog('Spreadsheet · Market route')
+    await route.getByLabel('Spreadsheet cells').fill('x\ty\tname\n64\t55\tPier')
+    await click('Use in draft', route)
+    assert.equal(await page.getByLabel('Selected waypoint').locator('option').count(), 6)
+    await click('Undo tool edit')
+    await sample('sheet', latest)
+    const tab = await offline()
+    for (let i = 0; i < 2; i++) {
+      await tab.keyboard.down('Space')
+      await tab.evaluate(() => window.advanceTime(40))
+      await tab.keyboard.up('Space')
+      await tab.evaluate(() => window.advanceTime(40))
+    }
+    const state = await tab.evaluate(() => JSON.parse(window.render_game_to_text()))
+    assert.equal(state.score, 24)
+    assert.equal(state.won, true)
+    assert.equal(requests.length, 0)
+    console.log(
+      'Created a local editor from five typed columns, rejected ambiguous updates, round-tripped the draft CSV, recovered after reload, tested a waypoint and won 24/24 in the offline player.',
+    )
+  },
+)

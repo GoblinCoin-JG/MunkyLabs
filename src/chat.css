@@ -179,6 +179,9 @@
   padding-bottom: 12px;
 }
 .quick-prompts button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
   border: 1px solid #e3e3de;
   border-radius: 22px;
   padding: 8px 13px;
@@ -189,6 +192,7 @@
   gap: 9px;
 }
 .quick-prompts svg {
+  flex: none;
   width: 15px;
   height: 15px;
   color: #696962;
@@ -222,6 +226,30 @@
   font-size: 12px;
   font-weight: 550;
 }
+.chat-retry {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.chat-unsent {
+  display: block;
+  color: var(--muted);
+  padding: 10px 14px 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.chat-retry small,
+.chat-unsent small {
+  font-size: inherit;
+}
+.chat-retry .ml-link,
+.chat-unsent .ml-link {
+  font-size: 12px;
+}
 .composer {
   margin: 14px 15px 17px;
   border: 1px solid #dcdcd5;
@@ -230,7 +258,7 @@
   position: relative;
 }
 .composer:focus-within {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 .composer textarea {
   border: none;

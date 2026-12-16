@@ -1,0 +1,142 @@
+.ml-dialog.wide:has(.tg-gallery) {
+  width: min(990px, 96vw);
+  max-width: 96vw;
+}
+.tg-gallery {
+  container: gallery / inline-size;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tg-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.tg-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.tg-options svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tg-options button[aria-pressed='true'],
+.tg-options button:hover {
+  color: var(--accent-text);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.tg-row {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 2.6fr) minmax(210px, 1fr);
+  align-items: start;
+}
+.tg-row .ws-root {
+  border-radius: 16px;
+  height: auto;
+}
+.tg-row .ws-stage {
+  aspect-ratio: 16/9;
+  min-height: 170px;
+}
+.tg-side {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tg-side strong {
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.tg-side p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.tg-side label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.tg-side select {
+  font-size: 14px;
+  color: inherit;
+  background: var(--paper);
+  font-weight: 450;
+  border-radius: 10px;
+  padding: 9px;
+  border: 1px solid var(--line);
+}
+.tg-end {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.tg-end small {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+@container gallery (max-width:670px) {
+  .tg-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .tg-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .tg-options button {
+    min-height: 36px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .tg-end small {
+    width: 100%;
+  }
+  .tg-side {
+    gap: 8px;
+  }
+  .tg-side strong {
+    font-size: 16px;
+  }
+}
+@container gallery (max-width:315px) {
+  .tg-options button {
+    font-size: 12px;
+    padding: 6px 2px;
+  }
+  .tg-options svg {
+    width: 15px;
+    height: 15px;
+  }
+  .tg-end .ml-btn {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}

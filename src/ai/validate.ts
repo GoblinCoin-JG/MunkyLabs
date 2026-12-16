@@ -1,5 +1,9 @@
 import type { Action, GameSettings, StudioRequest, StudioResult, ToolKey, ToolPlan } from './types.ts'
 
+import { scenes } from '../art/scenes.ts'
+import { planAction } from '../book/tasks.ts'
+import { dataAction } from './data.ts'
+
 const kinds = ['flight3d', 'flight2d', 'platformer', 'puzzle'] as const
 const modes = ['Collaborator', 'Executor', 'Autonomous'] as const
 const times = ['day', 'sunset', 'night'] as const
@@ -70,6 +74,14 @@ function plan(input: unknown): ToolPlan | undefined {
 function action(data: unknown): Action | undefined {
   if (!dict(data)) return
   switch (data.type) {
+    case 'planWork':
+      return planAction(data)
+    case 'editData':
+    case 'designTool':
+      return dataAction(data)
+    case 'editGame':
+      if (Object.keys(data).length === 1) return { type: 'editGame' }
+      break
     case 'game': {
       const patch = settings(data.settings)
       if (Object.keys(patch).length) return { type: 'game', settings: patch }
@@ -79,7 +91,8 @@ function action(data: unknown): Action | undefined {
       const style: Action = { type: 'theme' }
       if (color(data.board)) style.board = data.board
       if (color(data.accent)) style.accent = data.accent
-      if (style.board || style.accent) return style
+      if (allowed(scenes, data.backdrop)) style.backdrop = data.backdrop
+      if (style.board || style.accent || style.backdrop) return style
       break
     }
     case 'note':
@@ -110,6 +123,8 @@ export function readPlan(data: unknown): StudioResult | undefined {
   for (const item of data.actions) {
     const change = action(item)
     if (!change) return // Reject a broken plan as a whole.
+    if (['editGame', 'designTool', 'editData', 'planWork'].includes(change.type) && data.actions.length !== 1)
+      return
     actions.push(change)
   }
   return { reply, actions, source: 'codex' }
@@ -144,6 +159,8 @@ export function readRequest(data: unknown): StudioRequest | undefined {
     history: [],
   }
   if (allowed(spaces, data.space)) out.space = data.space
+  if (data.concept === true) out.concept = true
+  if (clean(data.currentGame, 3000)) out.currentGame = clean(data.currentGame, 3000)
   if (Array.isArray(data.history)) {
     for (const item of data.history.slice(-10)) {
       if (!dict(item)) continue
@@ -161,6 +178,12 @@ export function readRequest(data: unknown): StudioRequest | undefined {
     out.image = data.image
   }
   return out
+}
+
+// Only a template game needs the template settings in its model prompt.
+export function chatInputs(request: StudioRequest) {
+  const { image, game, ...text } = request
+  return { image, fields: request.concept || request.currentGame ? text : { ...text, game } }
 }
 
 export function validGeneratedImage(image: unknown): image is string {

@@ -3,7 +3,9 @@ import type { GameConfig } from './engine'
 import type { Beat } from './director/types'
 export type View = Space
 export type StudioTool = ToolPlan & { id: string }
+export type WatchedValue = { key: string; label: string; value: string; signature: string }
 export type Section = {
+  interviewKey?: 'feel' | 'pillars' | 'style' | 'rules'
   factKeys?: string[]
   cardIds?: string[]
   id: string
@@ -13,6 +15,7 @@ export type Section = {
   locked?: boolean
 }
 export type Card = {
+  toolIdea?: { game: string; system?: string; inputs?: string[] }
   id: string
   kind: 'note' | 'image' | 'palette' | 'drawing' | 'text'
   x: number
@@ -27,7 +30,15 @@ export type Card = {
   rotate?: number
   locked?: boolean
 }
-export type Link = { id: string; from: string; to: string }
+export type Link = {
+  id: string
+  from: string
+  to: string
+  label?: string
+  requires?: string
+  skip?: boolean
+  pin?: { x: number; y: number }
+}
 export type Message = {
   id: string
   role: 'user' | 'assistant'
@@ -35,14 +46,37 @@ export type Message = {
   image?: string
   source?: 'codex' | 'local' | 'guide'
   actions?: Action[]
+  target?: import('./ai/data').Target
+  planGame?: string
+  kept?: number[]
   applied?: boolean
   dismissed?: boolean
   context?: string
 }
+export type ToolBinding = { toolId: string; control: string; gameId: string; setting: string }
 export type Project = {
+  tasks?: import('./book/tasks').Task[]
+  players?: import('./engine/presentation').PlayerLook[]
+  world?: import('./book/world').World
+  readings?: { id: string; values: WatchedValue[] }[]
+  editorPlans?: import('./engine/cartridge/systems').GameSystem[]
+  experiments?: import('./custom/savedExperiments').SavedExperiment[]
+  checkResults?: import('./book/results').RecordedCheck[]
+  playtests?: import('./checks/model').StoredCheck[]
+  // A concept retains inert template defaults for compatibility, without a playable game.
+  concept?: boolean
+  toolBindings?: ToolBinding[]
+  toolLayout?: import('./workshop/sidebar').Layout
+  // Absent for built-in games and older backups. Only a game can be the active source.
+  activeGameId?: string
   cartridges?: (import('./engine/cartridge/guide').Cartridge & { kind: 'game' | 'tool' })[]
   theme?: string
+  backdrop?: import('./art/scenes').Scenery
+  coverFocus?: import('./engine/presentation').FocusPoint
+  gamePalette?: import('./art/palette').GamePalette
   artNotes?: string
+  // Assets collected before or alongside a game. Builders copy selected files by value.
+  mediaLibrary?: import('./engine/cartridge/media').Media
   references?: { id: string; image: string; title: string; colors: string[] }[]
   id: string
   name: string
@@ -51,10 +85,12 @@ export type Project = {
   game: GameConfig
   cards: Card[]
   links: Link[]
+  storyStart?: string
+  storyBuild?: import('./canvas/connection').StoryBuild
   sections: Section[]
   beats: Beat[]
   tools: StudioTool[]
-  log: { at: number; reason: string }[]
+  log: { at: number; reason: string; details?: string[] }[]
   accent: string
   board: string
   font: string
@@ -62,8 +98,9 @@ export type Project = {
   messages: Message[]
 }
 export type PanelProps = {
+  jump?: { id: string }
   project: Project
-  update: (patch: Partial<Project>, reason: string) => void
-  navigate: (view: View) => void
+  update: (patch: Partial<Project>, reason: string, checkpoint?: string) => void
+  navigate: (view: View, toolId?: string, objectId?: string) => void
   ask: (prompt: string, image?: string) => void
 }

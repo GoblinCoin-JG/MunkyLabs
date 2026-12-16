@@ -1,0 +1,266 @@
+.ml-signature {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  z-index: -1;
+  background: #1f2b3d;
+}
+.ml-signature > :is(img, svg),
+.project-pick .ml-signature > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.ml-signature::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(94deg, #0d101c99, #0d101c30 70%, transparent);
+}
+.ml-signature.has-cover::after {
+  background: linear-gradient(100deg, #10121edb, #10121e50 69%, #10121e14);
+}
+.studio .project-pick.has-signature,
+.ml-look {
+  background: #151c26;
+  color: white;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: none;
+  height: 84px;
+  flex: none;
+  padding: 0 13px;
+  box-shadow:
+    inset 0 0 0 1px #16161a12,
+    0 2px 5px #1111;
+}
+.studio .project-pick.has-signature {
+  margin-top: 7px;
+}
+.project-pick.has-signature small,
+.project-pick.has-signature > svg {
+  color: #fff;
+  opacity: 0.9;
+}
+.project-pick.has-signature span {
+  font-size: 15px;
+  text-shadow: 0 1px 4px #0005;
+}
+.project-pick.has-signature .ml-signature::after {
+  background: linear-gradient(97deg, #141623cc, #1416235c 80%, #14162387);
+}
+.project-pick.has-signature:hover .ml-signature {
+  filter: brightness(1.14);
+}
+.ml-look {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  border-radius: 10px;
+}
+.ml-look strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ml-look i {
+  padding: 6px 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 580;
+  font-style: normal;
+  border-radius: 7px;
+}
+.ml-stack .ml-use-cover,
+.ml-sampled {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.ml-stack label.ml-use-cover {
+  flex-direction: row;
+  flex-wrap: nowrap;
+}
+.ml-use-cover input[type='checkbox'] {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+.ml-sampled button {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 1px solid #12131620;
+}
+.ml-sampled button[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.ml-stack .theme-edits select {
+  font-size: 12px;
+  background: white;
+  border-radius: 7px;
+  width: auto;
+  padding: 6px 4px;
+}
+.studio.editorial
+  :is(.ct-editor h2, .ct-start strong, .md-story-head h2, .gd-root h2, .ws-root h2, .ml-art-body h2) {
+  font-family: Georgia, serif;
+  letter-spacing: -0.03em;
+}
+.studio .ct-root,
+.studio .md-story,
+.studio .ws-root,
+.studio .gd-shell {
+  background: var(--studio-paper);
+}
+@media (min-width: 1000px) {
+  .studio .sidebar.minimized .project-pick.has-signature {
+    height: 38px;
+    width: 38px;
+    padding: 0;
+  }
+  .sidebar.minimized .project-pick .ml-signature::after {
+    background: none;
+  }
+}
+@media (max-height: 780px) {
+  .studio .project-pick.has-signature {
+    height: 60px;
+  }
+}
+@media (max-height: 600px) {
+  .studio .project-pick.has-signature {
+    height: 46px;
+    margin-top: 2px;
+  }
+}
+
+.themes .ml-style-chip {
+  position: relative;
+  display: block;
+  height: 45px;
+  border: 2px solid transparent;
+  padding: 0;
+  isolation: isolate;
+  color: inherit;
+}
+.ml-style-chip .ml-signature {
+  inset: 2px;
+  border-radius: 6px;
+}
+.ml-style-chip .ml-signature::after {
+  display: none;
+}
+.ml-style-chip .ml-signature svg {
+  transition: transform 0.16s;
+}
+.themes button:hover .ml-style-chip svg {
+  transform: scale(1.1);
+}
+.themes button[aria-pressed='true'] {
+  font-weight: 700;
+  color: var(--ink);
+}
+.ml-stack .ml-pattern {
+  gap: 7px 14px;
+  align-items: flex-start;
+}
+.ml-pattern:has(.ml-focus) .ml-framing {
+  width: 100%;
+}
+.ml-framing {
+  font-size: 12px;
+}
+.ml-framing button.ml-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.ml-focus {
+  display: grid;
+  gap: 10px;
+  background: #f7f7f6;
+  border: 1px solid #16161a17;
+  padding: 12px;
+  margin-top: 9px;
+  border-radius: 10px;
+}
+.ml-focus small {
+  line-height: 1.45;
+}
+.ml-focus > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ml-focus button.ml-focus-target {
+  display: block;
+  position: relative;
+  justify-self: center;
+  cursor: crosshair;
+  background: #252932;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+}
+.ml-focus-target img {
+  width: auto;
+  height: auto;
+  display: block;
+  max-width: 100%;
+  max-height: 195px;
+  border-radius: 4px;
+}
+.ml-focus-target i {
+  display: block;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #10111e6b;
+  box-shadow:
+    0 0 0 1px #13141e90,
+    0 1px 5px #13141e70;
+  pointer-events: none;
+}
+.ml-focus-target i::before {
+  position: absolute;
+  content: '';
+  inset: 5px;
+  background: white;
+  border-radius: 50%;
+}
+.ml-focus-target:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+.ct-start:not(:has(.ml-signature)) {
+  background: #172131;
+}
+@media (prefers-reduced-motion: reduce) {
+  .themes button:hover .ml-style-chip svg {
+    transform: none;
+  }
+}

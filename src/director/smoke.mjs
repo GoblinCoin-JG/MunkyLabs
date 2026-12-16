@@ -1,6 +1,7 @@
 // Run with node src/director/smoke.mjs after generating the offline game bundle.
 // Renders both views with a test-only shell to isolate recording and WebGL behavior.
 import { chromium } from 'playwright-core'
+import { browserPath } from '../../scripts/browser.mjs'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -38,7 +39,7 @@ const out = await build({
 })
 const bundles = new Map(out.outputFiles.map((file) => ['/' + basename(file.path), file]))
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || process.env.CHROME_PATH || '/usr/bin/chromium',
+  executablePath: browserPath,
   args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'],
 })
 try {

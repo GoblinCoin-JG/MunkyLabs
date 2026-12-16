@@ -332,3 +332,55 @@
     font-size: 11px;
   }
 }
+
+.ml-art-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 24px 0 0;
+  color: #5c5d56;
+  font-size: 13px;
+}
+.ml-art-options span {
+  font-weight: 560;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ml-art-options label {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+.ml-art-options input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.ml-art-empty {
+  margin-top: 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: var(--studio-paper);
+  padding: clamp(24px, 6cqw, 60px) 18px;
+  border: 1px dashed color-mix(in srgb, var(--accent-text) 38%, white);
+  border-radius: 17px;
+}
+.ml-art-empty > svg {
+  width: 33px;
+  height: 33px;
+  color: var(--accent-text);
+  margin-bottom: 16px;
+}
+.ml-art-empty p {
+  max-width: 360px;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #5c5d56;
+  margin: 8px 0 22px;
+}

@@ -1,0 +1,272 @@
+.wm-root,
+.wm-root fieldset,
+.wm-independent {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  line-height: 1.5;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wm-root fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.wm-root p {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 13px;
+}
+.wm-root small {
+  display: block;
+  color: #696967;
+  font-size: 12px;
+}
+.wm-root svg {
+  width: 16px;
+  height: 16px;
+}
+.wm-summary,
+.wm-tools,
+.wm-buttons,
+.wm-pair b,
+.wm-pair > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wm-summary {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--studio-paper);
+  border: 1px solid var(--line);
+}
+.wm-summary svg {
+  color: var(--accent-text);
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.wm-summary b {
+  font-size: 15px;
+}
+.wm-summary p {
+  margin: 4px 0;
+}
+.wm-tools > b,
+.wm-buttons button:first-child {
+  margin-right: auto;
+}
+.wm-root .ml-link {
+  font-size: 12px;
+  color: var(--accent-text);
+}
+.wm-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.wm-pair > div {
+  grid-column: 1/-1;
+  justify-content: space-between;
+}
+.wm-pair button {
+  border: 1px solid var(--line);
+  text-align: left;
+  border-radius: 10px;
+  padding: 11px;
+  min-width: 0;
+  background: white;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wm-pair b {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.wm-pair button:hover,
+.wm-pair button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.wm-pair button[aria-pressed='true'] b {
+  color: var(--accent-text);
+}
+.wm-independent {
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.wm-independent > .ml-link {
+  justify-self: start;
+  text-align: left;
+}
+.wm-buttons {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 4px;
+  background: white;
+  justify-content: flex-end;
+}
+.wm-buttons .ml-btn {
+  gap: 6px;
+  font-size: 12px;
+}
+.wm-root [role='alert'],
+.wm-issues {
+  color: #953e22;
+  padding: 10px 13px;
+  background: #fff5e8;
+  border-radius: 12px;
+}
+.wm-issues summary {
+  cursor: pointer;
+}
+@media (max-width: 580px) {
+  .wm-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wm-buttons {
+    position: static;
+    justify-content: stretch;
+  }
+  .wm-buttons .ml-btn {
+    flex: 1 1 100%;
+  }
+  .wm-tools {
+    gap: 8px 12px;
+  }
+  .wm-summary svg {
+    display: none;
+  }
+}
+
+.wm-more {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.wm-more summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 0;
+}
+.wm-more[open] summary {
+  margin-bottom: 6px;
+}
+.wm-fields {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-height: 340px;
+  overflow: auto;
+  background: var(--studio-paper);
+}
+.wm-fields > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 16px;
+  padding: 10px;
+}
+.wm-fields > div + div {
+  border-top: 1px solid var(--line);
+}
+.wm-fields > small {
+  padding: 10px;
+}
+.wm-fields > div > b {
+  grid-column: 1/-1;
+  font-size: 12px;
+}
+.wm-fields > div > div {
+  min-width: 0;
+}
+.wm-fields span {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wm-fields mark {
+  color: #563707;
+  background: #ffdf91;
+}
+.wm-fields img {
+  display: block;
+  margin: 5px 0 0;
+  max-width: 100%;
+  max-height: 132px;
+  object-fit: contain;
+}
+.wm-fields i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid #0002;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.wm-play {
+  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wm-play > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wm-play .ml-btn {
+  font-size: 12px;
+  display: inline-flex;
+  flex-direction: row;
+  padding: 7px 10px;
+}
+.wm-play iframe {
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 580px) {
+  .wm-fields > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.wm-separate {
+  display: grid;
+  padding: 12px;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--soft, #f7f7f4);
+  overflow-wrap: anywhere;
+}
+.wm-separate label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wm-separate input {
+  margin: 0;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary, #ef5a2b);
+}
+.wm-separate small {
+  padding-left: 25px;
+  font-size: 12px;
+}

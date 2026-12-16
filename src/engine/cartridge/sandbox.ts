@@ -37,13 +37,20 @@ export function startSandbox() {
   self.onmessage = async ({ data }) => {
     try {
       if (typeof data.code === 'string') {
-        if (data.code.length > 32000) throw Error('The cartridge exceeds 32,000 characters.')
+        if (data.code.length > 128000) throw Error('The cartridge exceeds 128,000 characters.')
         const lib = await module
         vm?.dispose()
         vm = lib.newContext()
         vm.runtime.setMemoryLimit(12 * 1024 * 1024)
         vm.runtime.setMaxStackSize(320 * 1024)
         vm.runtime.setInterruptHandler(() => performance.now() >= deadline)
+        // A fixed seed makes the same action sequence comparable across
+        // revisions. Normal play retains the engine's own source of randomness.
+        if (data.testing === true)
+          evaluate(
+            'Math.random=(()=>{let n=280492129;return ()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296)})()',
+            'start',
+          )
         evaluate('"use strict";\n' + data.code + '\n;void 0', 'start')
       }
       const input = JSON.stringify(data.input)

@@ -25,6 +25,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { playerLook } from '../engine/presentation'
 import { gameHTML, mountGame, type Controller, type GameStatus } from '../engine'
 import { capture, saveFile } from './drawing'
 import { FrameEditor } from './FrameEditor'
@@ -84,7 +85,7 @@ function Player({ project, update, ask, navigate }: DirectorProps) {
       const worldChanged = JSON.stringify(game.waypoints) !== JSON.stringify(previousConfig.current.waypoints)
       const current = controller.current.snapshot()
       const { kind: _, ...config } = game
-      controller.current.configure({ ...config, waypoints: game.waypoints })
+      controller.current.configure({ ...config, waypoints: game.waypoints, level: game.level })
       if (worldChanged && !current.won) controller.current.teleport(current)
       previousConfig.current = game
     }
@@ -101,7 +102,8 @@ function Player({ project, update, ask, navigate }: DirectorProps) {
   useEffect(() => {
     if (!expanded || editing) return
     const leave = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setExpanded(false)
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open], .work[inert]'))
+        setExpanded(false)
     }
     window.addEventListener('keydown', leave)
     return () => window.removeEventListener('keydown', leave)
@@ -154,7 +156,7 @@ function Player({ project, update, ask, navigate }: DirectorProps) {
   async function download() {
     setExporting(true)
     try {
-      const source = await gameHTML(game)
+      const source = await gameHTML(game, playerLook(project))
       saveFile(new Blob([source], { type: 'text/html' }), (game.title || project.name) + '.html')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to export game.')
@@ -368,10 +370,12 @@ function Player({ project, update, ask, navigate }: DirectorProps) {
           <button
             className="md-btn md-bordered"
             title="Record up to 90 seconds of gameplay"
-            disabled={!state || (state.won && !recording)}
+            disabled={rec.finishing || !state || (state.won && !recording)}
             onClick={record}
           >
-            {recording ? (
+            {rec.finishing ? (
+              'Finishing…'
+            ) : recording ? (
               <>
                 <Square fill="currentColor" /> Stop
               </>

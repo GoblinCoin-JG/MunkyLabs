@@ -1,0 +1,130 @@
+.ws-custom-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+}
+.ws-root .wc-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+  padding: 14px;
+  border: var(--ws-border);
+  border-radius: 12px;
+  background: var(--ws-neutral);
+  overflow-wrap: anywhere;
+}
+.ws-root .wc-item:hover {
+  background: var(--ws-soft);
+  border-color: color-mix(in srgb, var(--accent-text) 48%, var(--paper));
+}
+.wc-name,
+.wc-links strong,
+.wc-search,
+.wc-related {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wc-name {
+  justify-content: space-between;
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  font-weight: 640;
+}
+.wc-name svg {
+  color: var(--accent-text);
+}
+.wc-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 13px;
+}
+.wc-intent {
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.52;
+}
+.wc-links {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: auto;
+  font-size: 12px;
+}
+.wc-links strong {
+  color: var(--accent-text);
+  gap: 5px;
+  font-weight: 620;
+}
+.wc-links.wc-issue strong {
+  color: #a4451b;
+}
+.wc-search {
+  margin-top: 14px;
+  border: var(--ws-border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  color: var(--muted);
+}
+.wc-search:focus-within {
+  outline: 2px solid var(--accent);
+}
+.ws-root .wc-search input {
+  flex: 1;
+  padding: 4px;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+}
+.wc-search span {
+  font-size: 12px;
+}
+.wc-related {
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.wc-related b {
+  font-weight: 550;
+  color: var(--muted);
+  margin-right: 5px;
+}
+.wc-related .ml-btn {
+  max-width: 100%;
+  font-size: 12px;
+  white-space: normal;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wc-related .ml-btn span {
+  color: var(--accent-text);
+  font-weight: 480;
+}
+.wc-related small {
+  flex-basis: 100%;
+}
+.ct-copy .wc-inline {
+  display: inline;
+  text-align: inherit;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 580;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
