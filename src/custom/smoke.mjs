@@ -18,6 +18,7 @@ try {
   page.on('request', (request) => {
     if (request.url().endsWith('/cartridge.js')) starts++
   })
+  await page.route('**/api/studio/workspaces', (route) => route.fulfill({ json: { disabled: true } }))
   await page.route('**/api/studio/status', (route) => route.fulfill({ json: { available: true } }))
   await page.route('**/api/studio/cartridge', (route) => {
     const { previous } = route.request().postDataJSON()

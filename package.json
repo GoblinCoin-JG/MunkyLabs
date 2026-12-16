@@ -12,6 +12,7 @@
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "test": "node --experimental-strip-types --test server/*.test.ts src/workshop/tools.test.ts",
     "test:studio": "node tests/studio.mjs",
+    "test:workspaces": "node tests/workspaces.mjs",
     "test:runtime": "npm run prebuild && node src/engine/smoke.mjs && node src/engine/cartridge/smoke.mjs && node src/director/smoke.mjs",
     "offline": "npm run prebuild && node scripts/offline.mjs",
     "test:custom": "node src/custom/smoke.mjs"

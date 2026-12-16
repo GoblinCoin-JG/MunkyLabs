@@ -1,5 +1,5 @@
 import type { Card, Project, Section } from '../types'
-import { download, kinds } from '../model'
+import { download, kinds } from '../model.ts'
 import { sameWorld, mission } from '../director/types.ts'
 
 export const coverFor = (p: Project) => p.cover || p.cards.find((c) => c.image)?.image
@@ -92,7 +92,7 @@ function prose(text: string) {
     .replace(/\r?\n/g, '  \n')
 }
 
-export async function exportBook(p: Project) {
+export async function designMarkdown(p: Project, workspace = false) {
   const output = ['# ' + prose(p.name), 'Game design document · ' + new Date().toLocaleDateString()]
   const media = new Map<string, string>()
   let missing = 0
@@ -101,7 +101,7 @@ export async function exportBook(p: Project) {
     if (!src) return
     let ref = media.get(src)
     if (!ref) {
-      const data = await embed(src)
+      const data = workspace ? '../' + src : await embed(src)
       if (!data) {
         missing++
         return
@@ -155,7 +155,7 @@ export async function exportBook(p: Project) {
   for (const card of p.cards) {
     output.push('### ' + prose(cardLabel(card)))
     await image(card.image)
-    if (card.kind === 'drawing') {
+    if (card.kind === 'drawing' && !workspace) {
       const data = document.createElement('canvas')
       const scale = Math.min(2, 1200 / Math.max(card.w, card.h))
       data.width = card.w * scale
@@ -171,7 +171,7 @@ export async function exportBook(p: Project) {
       }
       g.stroke()
       await image(data.toDataURL())
-    } else if (card.text) output.push(prose(card.text))
+    } else if (card.kind !== 'drawing' && card.text) output.push(prose(card.text))
     if (card.colors) output.push(card.colors.map(prose).join(' · '))
     const linked = linkedTitles(p, card)
     if (linked.length) output.push('Linked to ' + linked.map(prose).join(', '))
@@ -186,7 +186,12 @@ export async function exportBook(p: Project) {
         .join('\n'),
     )
   }
+  return { markdown: output.join('\n\n') + '\n\n' + references.join('\n') + '\n', missing }
+}
+
+export async function exportBook(p: Project) {
+  const { markdown, missing } = await designMarkdown(p)
   const filename = (p.name.replace(/[^\p{L}\p{N} -]/gu, '').trim() || 'Project') + ' - Design.md'
-  download(output.join('\n\n') + '\n\n' + references.join('\n') + '\n', filename, 'text/markdown;charset=utf-8')
+  download(markdown, filename, 'text/markdown;charset=utf-8')
   return missing
 }

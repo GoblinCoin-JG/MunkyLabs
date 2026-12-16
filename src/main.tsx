@@ -2,7 +2,8 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/caveat'
 import './base.css'
-import { get, set } from 'idb-keyval'
+import { StudioStorage, type Studio } from './workspaces/storage'
+import { ProjectFiles } from './workspaces/Files'
 import { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import type { CSSProperties } from 'react'
 import {
@@ -36,6 +37,8 @@ import {
   Boxes,
   Shapes,
   HardDrive,
+  FolderOpen,
+  ArchiveRestore,
 } from 'lucide-react'
 import { type View, type Project, type PanelProps } from './types'
 import { kinds, uid, views, windward, createProject, download } from './model'
@@ -69,24 +72,15 @@ type Pop =
   | 'help'
   | 'connection'
   | 'history'
+  | 'files'
   | 'export'
   | 'delete'
   | 'profile'
   | null
-type Profile = { name: string; initials: string }
-type Studio = {
-  projects: Project[]
-  id: string
-  profile: Profile
-  versions?: { project: Project; label: string; time: number }[]
-}
 type Entry = { project: Project; desc: string }
-const storageKey = 'ml-studio-v1'
-function fresh(): Studio {
-  return { projects: [windward()], id: 'windward', profile: { name: 'Studio director', initials: 'SD' } }
-}
+const storage = new StudioStorage()
 
-function Main({ initial, storageError }: { initial: Studio; storageError: boolean }) {
+function Main({ initial }: { initial: Studio }) {
   const [studio, setStudio] = useState(initial),
     [space, view] = useState<View>('canvas'),
     [tool, pick] = useState<string>(),
@@ -101,8 +95,10 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
     [draft, write] = useState<Draft>({ text: '' }),
     [pop, modal] = useState<Pop>(null)
   const [status, setStatus] = useState<AIStatus>({ available: false, checking: true }),
-    [notice, notify] = useState(''),
-    [saved, saving] = useState(storageError ? 'Unable to save' : 'Saved')
+    [notice, notify] = useState(storage.warning),
+    [saved, saving] = useState('Saving…'),
+    [saveError, setSaveError] = useState(''),
+    [attempt, retry] = useState(0)
   const [label, version] = useState('')
   const [exporting, working] = useState(false)
   const [previous, remember] = useState<View>('canvas')
@@ -110,7 +106,17 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
     [future, forward] = useState<Entry[]>([])
   const importFile = useRef<HTMLInputElement>(null)
   const p = studio.projects.find((t) => t.id === studio.id) || studio.projects[0]
-  const versions = studio.versions?.filter((v) => v.project.id === p.id) || []
+  const workspace = storage.library.get(p.id)
+  const archived = [...storage.library.values()].filter((w) => w.archived)
+  const unopened = [...storage.library.values()].filter(
+    (w) => !w.archived && !studio.projects.some((q) => q.id === w.id),
+  )
+  const versions = [
+    ...(workspace?.versions || []).map((v) => ({ ...v, project: undefined })),
+    ...(studio.versions || [])
+      .filter((v) => v.project.id === p.id && !storage.hasVersion(p.id, v.time))
+      .map((v) => ({ ...v, id: undefined })),
+  ].sort((a, b) => b.time - a.time)
   const opened = space === 'play'
   const close = () => modal(null)
   const active = p.tools.find((t) => t.id === tool)
@@ -130,20 +136,40 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
     document.title = p.name + ' · ' + (custom !== null ? 'Codex builds' : views[space]) + ' · MunkyLabs'
   }, [p.name, space, custom])
   useEffect(() => {
-    if (storageError) return
     let live = true
     saving('Saving…')
-    set(storageKey, studio)
+    setSaveError('')
+    storage
+      .persist(studio)
       .then(() => {
-        if (live) saving('Saved')
+        if (!live) return
+        saving('Saved')
+        if (storage.disk && studio.versions?.some((v) => storage.hasVersion(v.project.id, v.time)))
+          setStudio((s) => ({
+            ...s,
+            versions: s.versions?.filter((v) => !storage.hasVersion(v.project.id, v.time)),
+          }))
       })
-      .catch(() => {
-        if (live) saving('Unable to save')
+      .catch((e) => {
+        if (live) {
+          saving(storage.disk ? 'Disk save failed' : 'Unable to save')
+          setSaveError(e.message)
+          notify('Save failed. Open Project files for details.')
+        }
       })
     return () => {
       live = false
     }
-  }, [studio])
+  }, [studio, attempt])
+  useEffect(() => {
+    if (saved === 'Saved') return
+    const leaving = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = true
+    }
+    window.addEventListener('beforeunload', leaving)
+    return () => window.removeEventListener('beforeunload', leaving)
+  }, [saved])
   useEffect(() => {
     if (notice) {
       const to = window.setTimeout(() => notify(''), 3200)
@@ -223,7 +249,7 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
       id: project.id,
       versions: remove ? s.versions?.filter((v) => v.project.id !== p.id) : s.versions,
       projects: remove
-        ? s.projects.filter((q) => q.id !== p.id)
+        ? [...s.projects.filter((q) => q.id !== p.id && q.id !== project.id), project]
         : s.projects.some((q) => q.id === project.id)
           ? s.projects
           : [...s.projects, project],
@@ -234,6 +260,54 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
     forward([])
     navigate('canvas')
     talk(!mobile)
+  }
+  async function openVersion(v: (typeof versions)[number], restore: boolean) {
+    if (restore && !confirm('Restore this version? Your current work will be saved as a separate version.')) return
+    try {
+      const snapshot =
+        v.project || (restore && v.id ? await storage.restore(p.id, v.id) : await storage.load(p.id, v.id))
+      if (restore) {
+        const before = { project: p, label: 'Before restore', time: Date.now() }
+        setStudio((s) => ({
+          ...s,
+          versions: v.id ? s.versions : [before, ...(s.versions || [])],
+          projects: s.projects.map((q) => (q.id === p.id ? snapshot : q)),
+        }))
+        back([])
+        forward([])
+        write({ text: '' })
+        navigate('canvas')
+      } else {
+        const name = (snapshot.name + ' · ' + v.label).slice(0, 100)
+        launch({ ...snapshot, id: uid(), name, game: { ...snapshot.game, title: name } })
+      }
+    } catch (e) {
+      close()
+      notify((e as Error).message)
+    }
+  }
+  async function removeProject() {
+    try {
+      const other =
+        studio.projects.find((q) => q.id !== p.id) || (unopened[0] && (await storage.load(unopened[0].id)))
+      if (storage.disk) await storage.manage(p.id, 'archive')
+      launch(other ?? { ...windward(), id: uid() }, true)
+    } catch (e) {
+      close()
+      notify((e as Error).message)
+    }
+  }
+  async function keepBoth() {
+    try {
+      const older = await storage.load(p.id)
+      const name = p.name + ' · Browser copy'
+      const copy = { ...p, id: uid(), name, game: { ...p.game, title: name } }
+      replace(older)
+      launch(copy)
+    } catch (e) {
+      close()
+      notify((e as Error).message)
+    }
   }
   async function loadFile(file?: File) {
     if (!file) return
@@ -402,6 +476,10 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
         />
       )}
       <div className="nav-buttons nav-bottom">
+        <button onClick={() => modal('files')} title="Project files">
+          <FolderOpen />
+          <span>Project files</span>
+        </button>
         <button onClick={() => modal('settings')} title="Studio settings">
           <Settings2 />
           <span>Studio settings</span>
@@ -447,13 +525,14 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
                 ? active.title
                 : views[space]}
           </h1>
-          <span
-            className={'saved ' + (saved === 'Unable to save' ? 'danger' : '')}
-            title="Projects save to this browser"
+          <button
+            className={'saved ' + (saveError ? 'danger' : '')}
+            onClick={() => modal('files')}
+            title={saveError || workspace?.folder || 'Projects save to this browser'}
           >
-            {saved === 'Saved' ? <CloudCheck /> : <HardDrive />}
+            {saved === 'Saved' && !storage.disk ? <CloudCheck /> : <HardDrive />}
             <span>{saved}</span>
-          </span>
+          </button>
           <span style={{ flex: 1 }} />
           <div className="history-btns">
             <Icon title="Undo" disabled={!past.length} onClick={() => travel(-1)}>
@@ -548,6 +627,19 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
         }}
       />
       {pop === 'interview' && <Interview {...panel} close={close} />}
+      {pop === 'files' && (
+        <ProjectFiles
+          workspace={workspace}
+          disk={storage.disk}
+          status={saved}
+          error={saveError}
+          warning={storage.warning}
+          close={close}
+          history={() => modal('history')}
+          retry={() => retry((t) => t + 1)}
+          recover={keepBoth}
+        />
+      )}
       {pop === 'projects' && (
         <Modal title="Your projects" close={close}>
           <div className="ml-list project-list">
@@ -556,9 +648,52 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
                 {q.cover ? <img src={q.cover} alt="" /> : <Boxes />}
                 <span>
                   {q.name}
-                  <small>{kinds[q.game.kind]}</small>
+                  <small>
+                    {kinds[q.game.kind]} · {storage.library.has(q.id) ? 'On disk' : 'Browser'}
+                  </small>
                 </span>
                 {q.id === p.id && <Check />}
+              </button>
+            ))}
+            {unopened.map((w) => (
+              <button
+                key={w.id}
+                onClick={async () => {
+                  try {
+                    launch(await storage.load(w.id))
+                  } catch (e) {
+                    close()
+                    notify((e as Error).message)
+                  }
+                }}
+              >
+                <FolderOpen />
+                <span>
+                  {w.name}
+                  <small>{kinds[w.kind]} · On disk</small>
+                </span>
+              </button>
+            ))}
+            {archived.length > 0 && <strong className="archived-title">Archived projects</strong>}
+            {archived.map((w) => (
+              <button
+                key={w.id}
+                onClick={async () => {
+                  try {
+                    const project = await storage.load(w.id)
+                    await storage.manage(w.id, 'unarchive')
+                    launch(project)
+                  } catch (e) {
+                    close()
+                    notify((e as Error).message)
+                  }
+                }}
+              >
+                <ArchiveRestore />
+                <span>
+                  {w.name}
+                  <small>Restore project and versions</small>
+                </span>
               </button>
             ))}
           </div>
@@ -590,7 +725,8 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
         <Modal title="Project history" close={close}>
           <div className="ml-stack versions">
             <p>
-              Save a version before experimenting. Open any saved version as a separate project in this browser.
+              Save a version before experimenting. Restore it here or open an independent copy.
+              {storage.disk && ' Versions are stored in your project folder.'}
             </p>
             <form
               className="row"
@@ -618,25 +754,31 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
             {versions.length > 0 && (
               <div className="ml-list">
                 {versions.map((v) => (
-                  <div className="row" key={v.time}>
+                  <div className="row version-entry" key={v.id || v.time}>
                     <span style={{ flex: 1, overflowWrap: 'anywhere' }}>
                       {v.label}
                       <small>{new Date(v.time).toLocaleString()}</small>
                     </span>
-                    <button
-                      className="ml-btn"
-                      onClick={() => {
-                        const name = (v.project.name + ' · ' + v.label).slice(0, 100)
-                        launch({ ...v.project, id: uid(), name, game: { ...v.project.game, title: name } })
-                      }}
-                    >
+                    <button className="ml-btn" disabled={saved !== 'Saved'} onClick={() => openVersion(v, true)}>
+                      Restore
+                    </button>
+                    <button className="ml-btn" onClick={() => openVersion(v, false)}>
                       Open copy
                     </button>
                     <Icon
                       title="Delete version"
-                      onClick={() => {
-                        if (confirm('Remove this saved version?'))
-                          setStudio((s) => ({ ...s, versions: s.versions?.filter((x) => x !== v) }))
+                      onClick={async () => {
+                        if (!confirm('Remove this saved version?')) return
+                        try {
+                          if (v.id) await storage.manage(p.id, 'removeVersion', v.id)
+                          setStudio((s) => ({
+                            ...s,
+                            versions: s.versions?.filter((x) => x.project.id !== p.id || x.time !== v.time),
+                          }))
+                        } catch (e) {
+                          close()
+                          notify((e as Error).message)
+                        }
                       }}
                     >
                       <X />
@@ -736,29 +878,22 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
         </Modal>
       )}
       {pop === 'delete' && (
-        <Modal title="Delete this project?" close={close}>
-          <p>This removes {p.name} from this browser. Export a backup first if you want to keep it.</p>
+        <Modal title={storage.disk ? 'Archive this project?' : 'Delete this project?'} close={close}>
+          <p>
+            {storage.disk
+              ? 'Keep all files and versions on disk. Restore this project from the project menu at any time.'
+              : 'This removes ' + p.name + ' from this browser. Export a backup first if you want to keep it.'}
+          </p>
           <div className="ml-actions">
             <button className="ml-btn" onClick={close}>
               Cancel
             </button>
             <button
               className="ml-btn primary"
-              onClick={() => {
-                if (studio.projects.length > 1)
-                  launch(
-                    studio.projects.find((x) => x.id !== p.id)!,
-                    true,
-                  )
-                else {
-                  setStudio({ ...fresh(), profile: studio.profile })
-                  back([])
-                  forward([])
-                  navigate('canvas')
-                }
-              }}
+              disabled={storage.disk && saved !== 'Saved'}
+              onClick={removeProject}
             >
-              Delete project
+              {storage.disk ? 'Archive project' : 'Delete project'}
             </button>
           </div>
         </Modal>
@@ -771,8 +906,8 @@ function Main({ initial, storageError }: { initial: Studio; storageError: boolea
               starting prototype. Use C to capture a frame and P to pause.
             </p>
             <p>
-              Use the project menu to start fresh or import a backup. Work is saved in this browser. Export your
-              studio project to take it with you.
+              Use the project menu to start fresh or import a backup. Open Project files to check where your work
+              is saved. Export your studio project to take it with you.
             </p>
             <p>
               Double-click a card to edit it. Select it to resize or discuss with Codex. Drop or paste images
@@ -1084,7 +1219,7 @@ function ProjectEditor({
               Duplicate
             </button>
             <button type="button" className="ml-link danger" onClick={() => modal('delete')}>
-              Delete
+              {storage.disk ? 'Archive' : 'Delete'}
             </button>
           </div>
         )}
@@ -1101,7 +1236,8 @@ function ProjectEditor({
   )
 }
 const root = createRoot(document.getElementById('root')!)
-get<Studio>(storageKey).then(
-  (s) => root.render(<Main initial={s || fresh()} storageError={false} />),
-  () => root.render(<Main initial={fresh()} storageError />),
+root.render(<div className="loading">Opening projects…</div>)
+storage.start().then(
+  (initial) => root.render(<Main initial={initial} />),
+  () => root.render(<p>Could not open your projects. Reload the studio to retry.</p>),
 )

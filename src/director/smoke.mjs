@@ -4,6 +4,7 @@ import { chromium } from 'playwright-core'
 import { build } from 'esbuild'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dir = fileURLToPath(new URL('.', import.meta.url))
@@ -35,8 +36,9 @@ const out = await build({
   bundle: true,
   define: { 'process.env.NODE_ENV': '"development"' },
 })
+const bundles = new Map(out.outputFiles.map((file) => ['/' + basename(file.path), file]))
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME_PATH || '/usr/bin/chromium',
+  executablePath: process.env.CHROMIUM_PATH || process.env.CHROME_PATH || '/usr/bin/chromium',
   args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'],
 })
 try {
@@ -57,7 +59,7 @@ try {
         contentType: 'text/html',
         body: '<html><style>*{box-sizing:border-box}body{margin:0;font-family:Arial;--accent:#f26036}#root{display:flex;width:100vw;height:100dvh}</style><link rel="stylesheet" href="/stdin.css"><div id="root"></div><script src="/stdin.js"></script></html>',
       })
-    const bundle = out.outputFiles.find((f) => f.path.endsWith(pathname))
+    const bundle = bundles.get(pathname)
     if (bundle)
       return route.fulfill({
         contentType: pathname.endsWith('.js') ? 'text/javascript' : 'text/css',

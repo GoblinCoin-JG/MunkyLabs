@@ -111,10 +111,18 @@ try {
       code: 'function frame(i){return {hint:String(i.settings.size),commands:[["circle",480,270,100*i.settings.size,"#fff"]]}}',
     }),
   )
+  // Change the slider on the first frame, inside the 80 ms status throttle.
+  // The new value must still reach the UI even if every later frame is identical.
+  await tools.clock.install({ time: 1000 })
+  await tools.clock.pauseAt(2000)
   await tools.setContent(offlineTool)
   await tools.locator('#image').waitFor()
   await tools.getByLabel('Koi size').press('End')
-  await tools.waitForFunction(() => document.getElementById('hint').textContent === '1.6')
+  await tools.clock.runFor(16)
+  await tools.clock.resume()
+  await tools.waitForFunction(() => document.getElementById('hint').textContent === '1.6', null, {
+    timeout: 3000,
+  })
   const [download] = await Promise.all([tools.waitForEvent('download'), tools.locator('#image').click()])
   assert.equal(download.suggestedFilename(), 'Art-Studio.png')
   const png = await readFile(await download.path())

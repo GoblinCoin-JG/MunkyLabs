@@ -38,6 +38,7 @@ export async function mountCartridge(
   }
   configure({})
   let state: CartridgeStatus = { score: 0, goal: 0, won: false, hint: '' }
+  let reported = state
   let keys: Record<string, boolean> = fresh()
   // Retain a short tap until it has reached at least one simulation frame.
   const presses = new Set<string>()
@@ -92,7 +93,12 @@ export async function mountCartridge(
     last = 0,
     raf = 0,
     timeout = 0,
-    previous = 0
+    reportedAt = 0
+  function report() {
+    reported = state
+    reportedAt = t
+    onStatus?.({ ...state })
+  }
   function destroy() {
     disposed = true
     window.clearTimeout(timeout)
@@ -133,7 +139,7 @@ export async function mountCartridge(
     clear()
     cancelAnimationFrame(raf)
     pointer.x = pointer.y = -1
-    last = t = previous = 0
+    last = t = reportedAt = 0
     if (busy) {
       restart = true
       return
@@ -155,13 +161,10 @@ export async function mountCartridge(
       return
     }
     try {
-      const next = render(ctx, e.data.json)
-      const notify = !initialized || next.won || !t || (!equal(state, next) && t - previous >= 0.08)
-      state = next
-      if (notify) {
-        previous = t
-        onStatus?.({ ...state })
-      }
+      state = render(ctx, e.data.json)
+      // A change during the throttle interval can persist for many identical frames.
+      if (!initialized || state.won || !t || ((paused || t - reportedAt >= 0.08) && !equal(reported, state)))
+        report()
       if (!initialized) {
         initialized = true
         resolve()
@@ -185,6 +188,7 @@ export async function mountCartridge(
       paused = value
       clear()
       last = 0
+      if (paused && !equal(reported, state)) report()
       again()
     },
   }

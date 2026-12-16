@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
+import { homedir } from 'node:os'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { Plugin } from 'vite'
 import { loadEnv } from 'vite'
 import { readRequest } from '../src/ai/validate.ts'
@@ -6,6 +8,8 @@ import { readCartridgeRequest } from '../src/ai/cartridge.ts'
 import { ask, Failure, illustrate, type Backend } from './openai.ts'
 import { localCodex } from './codex.ts'
 import { makeCartridge } from './cartridge.ts'
+import { WorkspaceStore } from './workspaces.ts'
+import type { WorkspaceRequest } from '../src/workspaces/types.ts'
 
 const loopback = new Set(['127.0.0.1', '::ffff:127.0.0.1', '::1', '[::1]', 'localhost'])
 
@@ -54,7 +58,7 @@ async function body(req: IncomingMessage, limit: number) {
   }
 }
 
-export function studioAPI(backend: Backend) {
+export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
   // A small global rolling budget is intentional for this single-user development server.
   const limits = {
     chat: { count: 20, size: 7300000 },
@@ -78,6 +82,19 @@ export function studioAPI(backend: Backend) {
     const forwarded = Object.keys(req.headers).some(
       (name) => name === 'forwarded' || name === 'x-real-ip' || name.startsWith('x-forwarded-'),
     )
+    if (route === 'workspaces') {
+      if (forwarded || !trusted(req)) return send(403, { error: 'Open the studio directly on localhost.' })
+      if (!workspaces) return send(200, { disabled: true })
+      try {
+        if (req.method === 'GET') return send(200, await workspaces.list())
+        if (req.method !== 'POST') return send(405, { error: 'Expected a workspace request.' })
+        const input = await body(req, 101 * 1024 * 1024)
+        return send(200, await workspaces.request(input as WorkspaceRequest))
+      } catch (error) {
+        if (error instanceof Failure) return send(error.status, { error: error.message })
+        return send(500, { error: 'Could not access the workspace. Check the disk and folder permissions.' })
+      }
+    }
     const authorized = backend.codex ? !forwarded && trusted(req) : trusted(req, backend.privateOrigin)
     const keyAvailable = Boolean(backend.apiKey.trim())
     const reason = !authorized
@@ -169,7 +186,15 @@ export function studioAI(): Plugin {
     configResolved(config) {
       const env = loadEnv(config.mode, config.root, ['OPENAI_', 'MUNKYLABS_'])
       if (config.mode === 'codex') env.MUNKYLABS_AI = 'codex'
-      api = studioAPI(studioBackend(env, Boolean(process.env.CODEX_ENVIRONMENT_ID)))
+      const location = resolve(env.MUNKYLABS_WORKSPACES || join(homedir(), 'MunkyLabs', 'Projects'))
+      const inside = relative(config.root, location)
+      const disabled = env.MUNKYLABS_WORKSPACES === 'off'
+      if (!disabled && !isAbsolute(inside) && inside !== '..' && !inside.startsWith('..' + sep))
+        throw Error('Choose a MUNKYLABS_WORKSPACES folder outside the studio source tree.')
+      api = studioAPI(
+        studioBackend(env, Boolean(process.env.CODEX_ENVIRONMENT_ID)),
+        disabled ? undefined : new WorkspaceStore(location, config.publicDir),
+      )
     },
     configureServer(server) {
       server.middlewares.use(api)

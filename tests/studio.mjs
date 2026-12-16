@@ -17,6 +17,7 @@ const errors = []
 page.setDefaultTimeout(45000)
 page.on('pageerror', (e) => errors.push(e.message))
 let connection = { available: false, provider: 'local' }
+await page.route('**/api/studio/workspaces', (route) => route.fulfill({ json: { disabled: true } }))
 await page.route('**/api/studio/status', (route) => route.fulfill({ json: connection }))
 try {
   await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:3000')

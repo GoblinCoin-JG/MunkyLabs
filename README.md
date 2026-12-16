@@ -14,7 +14,8 @@ Open the portable **MunkyLabs.html** in a recent desktop browser. It contains th
 - Mark up a frame and save it as a beat. Pick captured locations as waypoints to create a playable route. Reorder beats, revisit a spot or send a marked image and its coordinates to chat. Locations follow the original prototype and world seed. Puzzle captures are visual only. Recordings are silent canvas clips up to 90 seconds in browsers with MediaRecorder. Download the clip before leaving the view. Annotated stills persist with the project.
 - **Tool workshop** saves sets of game settings, compares presets and reuses tools across projects through a browser-local library. Apply preview changes to update Playtest.
 - **Codex builds** makes independent, custom 2D games and visual tools. Pick New 2D game or New visual tool, then Try example to run Pondlight or Aurora Loom without a key. Press Start, adjust parameters, save the result or send a frame to the canvas. Saved custom builds run in their own view. Each has a standalone HTML export. The top Playtest button elsewhere runs the selected built-in prototype.
-- Save a named version through **Project history** and open a copy to experiment. Undo and redo cover the current session. The project, local history, versions and chats use IndexedDB in this browser. The tool library uses local storage. Clearing site data, moving to another browser or switching origins can leave projects inaccessible. Export a studio JSON backup before changing environments. Backups include chat and the current project, excluding other versions, global tools and video clips. The import limit is 100 MiB. Avoid editing the same project in multiple tabs.
+- Save a named version through **Project history**. **Open copy** creates a separate game. **Restore** saves your current state as **Before restore** and returns to the selected version. Undo and redo cover the current session.
+- **Project files** shows where your project is saved. The portable and static editions use browser storage. Export an editable JSON backup before clearing site data or changing browsers. JSON includes the current project, saved builds, images and chat. Named versions, the shared tool library and recordings stay separate. The import limit is 100 MiB.
 
 ## Server edition
 
@@ -26,6 +27,28 @@ npm run dev
 ```
 
 Vite uses port 3000. For local-only access append `-- --host 127.0.0.1`. The scripts bundle the standalone players before starting. For a compiled preview run `npm run build` then `npm run preview`. Run `npm run offline` to package the portable file in `offline/`.
+
+### Local project folders
+
+Open the server edition on localhost. On first use, open the same browser and URL you used previously so the studio can copy existing projects and named versions from IndexedDB. Projects from a different origin or the portable edition can also be transferred using **Export → Studio project** and **Import**. Wait for **Saved** before closing the tab.
+
+The default library is `~/MunkyLabs/Projects` under your operating system account. To change it, set `MUNKYLABS_WORKSPACES` to an absolute folder outside the repository in `.env.local` and restart. Set it to `off` for browser storage only. Folder access requires a direct same-origin loopback connection, independent of the AI provider. The library contains personal work, chat and images. Keep it private.
+
+Select **Project files** to copy the folder path and preview source, art and Markdown. Each game has a stable `game-<id>` directory that survives renaming.
+
+| Location | Contents |
+| --- | --- |
+| `project.json` | Current project state, links between files, revision ID and named version index |
+| `src/` | Built-in prototype setup, player bundle and HTML launcher, plus the JavaScript source of each saved custom game or tool |
+| `assets/` | Images from references, covers, canvas cards, storyboard frames and chat attachments |
+| `docs/` | Markdown design document with relative links to project images |
+| `versions/` | Named snapshots that reference the exact source, documentation and assets from that save |
+
+The studio writes changed files first, then replaces `project.json` in one operation. Filenames contain a content hash so different versions can share unchanged files. Treat the files as read-only and make changes through the studio. External edits can break version integrity. To back up all versions, copy the whole project folder while the studio is idle. To play the built-in prototype outside the studio, open the HTML file listed under **Launch prototype**. Custom builds still run through the QuickJS player and have their own **Export HTML** command.
+
+**Studio settings → Archive** hides a disk project and retains its files. Restore it from the project picker. Removing a named version removes its index entry. Existing files stay on disk, including files from earlier saves. There is no automated cleanup yet.
+
+The browser caches the active project and pending edits. Project files from other games load when you open them. If another session saves first, open **Project files → Keep both copies** to preserve your edits in an independent project. If a write fails, **Retry save** after fixing the folder or export a JSON backup. A crash during a write may leave a `.saving` lock. Only remove that lock after stopping all studio servers using the folder. The reusable tool library and profile remain browser-local.
 
 ### Use your Codex login on localhost
 
@@ -61,10 +84,11 @@ React and TypeScript provide the UI. The 2D and 3D engines in src/engine use Can
 ```sh
 npm test
 npm run build
+npm run test:workspaces
 npm run test:runtime
 # With the studio running in another terminal
 npm run test:studio
 npm run test:custom
 ```
 
-The browser suites use the installed Chromium at /usr/bin/chromium by default. Set CHROMIUM_PATH or STUDIO_URL to change the executable or test server. Tests use local commands or simulated API and CLI responses so they don't need paid credentials. Use a Chromium installation with WebGL 2 and MediaRecorder. The integrated suite exercises the canvas, chat edits, version creation, live document, tuning, saves, capture, playable waypoints, project transfer, design interview and mobile navigation.
+The browser suites use the installed Chromium at /usr/bin/chromium by default. Set CHROMIUM_PATH or STUDIO_URL to change the executable or test server. Tests use local commands or simulated API and CLI responses so they don't need paid credentials. Use a Chromium installation with WebGL 2 and MediaRecorder. The integrated suite exercises the canvas, chat edits, version creation, live document, tuning, saves, capture, playable waypoints, project transfer, design interview and mobile navigation. The workspace suite starts its own preview server with a temporary library. It checks browser migration, restart, source and image previews, the offline launcher, restoring versions, archiving and conflicting edits.
