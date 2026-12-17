@@ -644,7 +644,31 @@ test('Codex stdio uses a ChatGPT login for visual chat and art, hides account da
     localCodex(fixture),
   )
   const payload = { ...example, apiKey: 'ignored', image: 'data:image/webp;base64,UklGRg==' }
-  assert.deepEqual(await (await send('status')).json(), { available: true, provider: 'codex' })
+  const status = await (await send('status')).json()
+  assert.deepEqual(status, {
+    available: true,
+    provider: 'codex',
+    model: 'test-astra',
+    catalog: {
+      model: 'test-astra',
+      effort: 'xhigh',
+      models: [
+        { id: 'test-astra', name: 'Astra', efforts: ['low', 'medium', 'xhigh'], defaultEffort: 'medium' },
+        { id: 'test-sol', name: 'Sol', efforts: ['medium', 'high'], defaultEffort: 'medium' },
+      ],
+    },
+  })
+  assert.doesNotMatch(JSON.stringify(status), /private|hidden-id|secret/)
+  const selected = { 'X-MunkyLabs-Model': 'test-sol', 'X-MunkyLabs-Effort': 'high' }
+  assert.equal((await send('chat', { ...payload, message: 'Verify settings' }, undefined, selected)).status, 200)
+  for (const changes of [
+    { 'X-MunkyLabs-Model': 'secret' },
+    { 'X-MunkyLabs-Effort': 'xhigh' },
+    { 'X-MunkyLabs-Model': 'unavailable' },
+  ]) {
+    assert.equal((await send('chat', payload, undefined, { ...selected, ...changes })).status, 422)
+  }
+  assert.equal((await send('chat', payload, undefined, { 'X-MunkyLabs-Model': 'bad value' })).status, 400)
   assert.deepEqual(await (await send('chat', payload)).json(), {
     source: 'codex',
     reply: 'Try a sunset.',

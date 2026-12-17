@@ -65,6 +65,7 @@ const highlight = (item: Item) =>
             ? Picture
             : BookOpen
 const labels = {
+  overview: 'Open overview',
   canvas: 'Show on canvas',
   tools: 'Open editor',
   doc: 'Read decision',

@@ -4,6 +4,8 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
+import type { CodexCatalog } from '../src/ai/codexModels.ts'
+import { readCatalog } from './codexModels.ts'
 import { Failure } from './openai.ts'
 
 export type CodexTask = {
@@ -11,12 +13,13 @@ export type CodexTask = {
   text: string
   image?: string
   generateImage?: boolean
-  effort?: 'low' | 'medium'
+  model?: string
+  effort?: string
   timeout: number
 }
 
 export type LocalCodex = {
-  check(): Promise<void>
+  check(): Promise<CodexCatalog | void>
   run(task: CodexTask, signal: AbortSignal): Promise<string>
 }
 
@@ -89,10 +92,12 @@ function cliEnvironment() {
 }
 
 /** One private stdio connection per request. No shared conversations or browser-facing CLI transport. */
-async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
+function session(cli: string): Promise<CodexCatalog>
+function session(cli: string, task: CodexTask, signal: AbortSignal): Promise<string>
+async function session(cli: string, task?: CodexTask, signal?: AbortSignal): Promise<CodexCatalog | string> {
   signal?.throwIfAborted()
   const cwd = await mkdtemp(join(tmpdir(), 'munkylabs-'))
-  const timeout = AbortSignal.timeout(task?.timeout ?? 8000)
+  const timeout = AbortSignal.timeout(task?.timeout ?? 18000)
   const stop = signal ? AbortSignal.any([signal, timeout]) : timeout
   const child = spawn(process.execPath, [cli, ...options(!!task?.generateImage)], {
     cwd,
@@ -150,10 +155,17 @@ async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
     send('initialized')
     const { account } = await call('account/read', { refreshToken: false })
     if (account?.type !== 'chatgpt') throw signIn()
-    if (!task) return ''
-
     // Config maps merge by name. An empty map alone would leave user MCPs enabled.
     const { config } = await call('config/read', { includeLayers: false, cwd })
+    if (!task) {
+      try {
+        return await readCatalog(config, call)
+      } catch (error) {
+        if (stop.aborted || closed) throw error
+        // A CLI without model discovery can still use its configured defaults.
+        return readCatalog(config, async () => undefined)
+      }
+    }
     const servers = Object.keys(config.mcp_servers ?? {})
     const thread = await call('thread/start', {
       ephemeral: true,
@@ -162,6 +174,7 @@ async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
       approvalPolicy: 'never',
       sandbox: 'read-only',
       modelProvider: 'openai',
+      ...(task.model ? { model: task.model } : {}),
       baseInstructions: task.instructions,
       developerInstructions: task.generateImage
         ? 'Use only the image generation tool. Do not read, edit or run files.'
@@ -179,6 +192,11 @@ async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
     ) {
       throw unavailable()
     }
+    if (task.model && thread.model !== task.model)
+      throw new Failure(
+        422,
+        'Codex could not start the selected model. Check your connection and choose an available model.',
+      )
     send(
       'turn/start',
       {
@@ -243,14 +261,12 @@ async function session(cli: string, task?: CodexTask, signal?: AbortSignal) {
 export function localCodex(
   cli = createRequire(import.meta.url).resolve('@openai/codex/bin/codex.js'),
 ): LocalCodex {
-  let pending: Promise<void> | undefined
+  let pending: Promise<CodexCatalog> | undefined
   return {
     check() {
-      pending ??= session(cli)
-        .then(() => {})
-        .finally(() => {
-          pending = undefined
-        })
+      pending ??= session(cli).finally(() => {
+        pending = undefined
+      })
       return pending
     },
     run: (task, signal) => session(cli, task, signal),

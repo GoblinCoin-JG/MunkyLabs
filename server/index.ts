@@ -6,8 +6,10 @@ import { loadEnv } from 'vite'
 import { readRequest } from '../src/ai/validate.ts'
 import { readCartridgeRequest } from '../src/ai/cartridge.ts'
 import { ask, Failure, illustrate, type Backend } from './openai.ts'
+import { effortFor, isEffort, isModel, validPreference, type CodexCatalog } from '../src/ai/codexModels.ts'
 import { localCodex } from './codex.ts'
 import { proposeFeel } from './feel.ts'
+import { planProject } from './onboarding.ts'
 import { draftEditor } from './editorDraft.ts'
 import { proposeIdeas } from './ideas.ts'
 import { reviewDesign } from './design.ts'
@@ -65,13 +67,58 @@ async function body(req: IncomingMessage, limit: number) {
   }
 }
 
-export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
+export function studioAPI(base: Backend, workspaces?: WorkspaceStore) {
+  let catalog: CodexCatalog | undefined
+  async function checkCodex() {
+    catalog = undefined
+    catalog = (await base.codex?.check()) || undefined
+    return catalog
+  }
+
+  // Bind one validated pair to this request, including every pass in a queued run.
+  async function forRequest(req: IncomingMessage): Promise<Backend> {
+    const codex = base.codex
+    const model = req.headers['x-munkylabs-model']
+    const effort = req.headers['x-munkylabs-effort']
+    const automatic = model === undefined && effort === undefined
+    if (!codex || (automatic && !catalog)) return base
+    if ((model !== undefined && !isModel(model)) || (effort !== undefined && !isEffort(effort)))
+      throw new Failure(400, 'Check the Codex model and effort.')
+    const choice = { model, effort }
+    const available = catalog || (await checkCodex())
+    if (!available || !validPreference(available, choice))
+      throw new Failure(
+        422,
+        'That model or effort is unavailable. Open Codex connection and refresh your choices.',
+      )
+    return {
+      ...base,
+      codex: {
+        check: () => codex.check(),
+        run(task, signal) {
+          const level = effortFor(available, choice, task.effort)
+          if (automatic && (!task.effort || level === task.effort)) return codex.run(task, signal)
+          const longer = level && !['none', 'minimal', 'low', 'medium'].includes(level)
+          return codex.run(
+            {
+              ...task,
+              model: automatic ? undefined : model || available.model,
+              effort: level,
+              timeout: longer ? Math.max(task.timeout, 600000) : task.timeout,
+            },
+            signal,
+          )
+        },
+      },
+    }
+  }
   // A small global rolling budget is intentional for this single-user development server.
   const limits = {
     chat: { count: 20, size: 7300000 },
     design: { count: 5, size: 300000 },
     feel: { count: 5, size: 1250000 },
     ideas: { count: 5, size: 1250000 },
+    onboarding: { count: 8, size: 200000 },
     editor: { count: 5, size: 250000 },
     playtest: { count: 6, size: 1100000 },
     image: { count: 4, size: 20000 },
@@ -86,9 +133,10 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
     design: [],
     feel: [],
     ideas: [],
+    onboarding: [],
     editor: [],
   }
-  const queue = workspaces && backend.codex ? new Generations(workspaces.root, backend) : undefined
+  const queue = workspaces && base.codex ? new Generations(workspaces.root) : undefined
   let active = 0
   function reserve(route: keyof typeof limits, count = 1) {
     const now = Date.now()
@@ -126,16 +174,21 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
         return send(500, { error: 'Could not access the workspace. Check the disk and folder permissions.' })
       }
     }
-    const authorized = backend.codex ? !forwarded && trusted(req) : trusted(req, backend.privateOrigin)
-    const keyAvailable = Boolean(backend.apiKey.trim())
+    const authorized = base.codex ? !forwarded && trusted(req) : trusted(req, base.privateOrigin)
+    const keyAvailable = Boolean(base.apiKey.trim())
     const reason = !authorized
       ? 'Open MunkyLabs on localhost to connect to Codex.'
       : 'Live AI is disabled on this studio server.'
     if (route === 'status' && req.method === 'GET') {
-      if (authorized && backend.codex) {
+      if (authorized && base.codex) {
         try {
-          await backend.codex.check()
-          return send(200, { available: true, provider: 'codex', ...(queue ? { background: true } : {}) })
+          const available = await checkCodex()
+          return send(200, {
+            available: true,
+            provider: 'codex',
+            ...(available ? { catalog: available, model: available.model } : {}),
+            ...(queue ? { background: true } : {}),
+          })
         } catch (error) {
           return send(200, {
             available: false,
@@ -144,7 +197,7 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
           })
         }
       }
-      if (authorized && keyAvailable) return send(200, { available: true, provider: 'api', model: backend.model })
+      if (authorized && keyAvailable) return send(200, { available: true, provider: 'api', model: base.model })
       return send(200, { available: false, provider: 'local', reason })
     }
     if (route === 'jobs') {
@@ -172,6 +225,7 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
           (!validIdeas(ideas, total) || !input.previous || input.kind !== 'game' || input.mission)
         )
           throw new Failure(400, 'Choose two or three different approaches for a saved game.')
+        const backend = await forRequest(req)
         if (!reserve('cartridge', total - offset))
           throw new Failure(429, 'Too many passes requested. Wait a minute or choose fewer passes.')
         // The accepted run has its own lifetime. Closing an HTTP response
@@ -186,6 +240,7 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
             () => {
               active--
             },
+            backend,
             ideas,
           )
         } catch (e) {
@@ -205,13 +260,14 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
       route !== 'playtest' &&
       route !== 'design' &&
       route !== 'feel' &&
+      route !== 'onboarding' &&
       route !== 'editor' &&
       route !== 'ideas'
     )
       return send(404, { error: 'Unknown studio route.' })
     if (req.method !== 'POST') return send(405, { error: 'Expected POST.' })
     if (!authorized) return send(403, { error: 'Use this studio from its trusted origin.' })
-    if (!backend.codex && !keyAvailable) return send(503, { error: reason })
+    if (!base.codex && !keyAvailable) return send(503, { error: reason })
     if (!reserve(route)) {
       return send(429, { error: 'Studio request limit reached. Try again in a minute.' })
     }
@@ -219,7 +275,9 @@ export function studioAPI(backend: Backend, workspaces?: WorkspaceStore) {
     res.on('close', () => controller.abort())
     try {
       const payload = await body(req, limits[route].size)
+      const backend = await forRequest(req)
       if (route === 'feel') return send(200, await proposeFeel(backend, payload, controller.signal))
+      if (route === 'onboarding') return send(200, await planProject(backend, payload, controller.signal))
       if (route === 'editor') return send(200, await draftEditor(backend, payload, controller.signal))
       if (route === 'ideas') return send(200, await proposeIdeas(backend, payload, controller.signal))
       if (route === 'design') return send(200, await reviewDesign(backend, payload, controller.signal))

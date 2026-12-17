@@ -694,7 +694,7 @@ export default function Board({
                     {c.toolIdea.system ? 'Open tool brief' : 'Open game brief'}
                   </button>
                 )}
-                {c.title === 'Core loop' && (
+                {p.id === 'windward' && c.title === 'Core loop' && (
                   <svg
                     className="mail-doodle"
                     viewBox="0 0 75 35"

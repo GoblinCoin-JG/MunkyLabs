@@ -445,3 +445,25 @@ User request on December 16, 2026. Start with making the tools adapt to each gam
 - Compared the extracted files and the compressed entries of the two delivered ZIPs to the SHA-256 manifests. All 513 source files and four portable files matched. No fixture projects, saved login data, local profile paths, dependency installations or test results were included.
 
 - The final 513-file source snapshot passed npm run verify in 1,517 seconds. All 90 steps passed, including 292 unit and service tests with zero skipped, four runtime checks and 78 browser and studio suites. The installed working folder also passed all 292 tests and the launcher check. The verification report, UTF-8 release log, SHA-256 records and both packages are local. Removed the disposable package installs, fixture workspaces and redundant staging archives after verification. The user's library still has one unchanged Windward project.
+
+## New project redesign · December 16, 2026
+
+- Replaced the creation form and Starting game choice with I have an idea, Help me find an idea and Give me a blank workspace. Manual and blank creation are local. A draft lasts in the current tab, independent of the project library. The design interview remains available through Studio settings.
+- Added a planning endpoint for three pitches or a revisable proposal. It receives the new idea and selected preferences, plus the previous proposal and notes when revising. The result contains no executable game. Review the proposed notes, first task and starting data before creating. The seven existing editor types are available for plans.
+- Store selected plans in the project, expose them through Project tools, link design document sections to canvas notes and the first task to the core loop. Prepare first prototype fills a game brief, attaches the task and selects the plans for review. Creating a project never triggers a build.
+- Exercised real signed-in Codex discovery, development and revision in an isolated browser. The Moonmint Caravan gained Sky Mint in the herb data. Replayed the same replies after the final UI changes and verified both editor selections and the first task in the game brief.
+- Passed the production and offline builds, launcher check, 298 unit and service tests, and focused browser coverage for creation, workspaces, concept builds, editors, UI, help and portable use. Chrome and Edge covered all three paths, cancellation, an invalid response, backtracking, undo, reload and duplicate name handling with a temporary library. Verified desktop and phone widths. This was a focused run, separate from the earlier release checks.
+- New archives are in test-results/verify/onboarding-package. Read back all 521 source entries and four portable entries and verified the names and SHA-256 hashes.
+
+## Codex model and reasoning effort · December 16, 2026
+
+- The studio reads the signed-in CLI’s model list and configured defaults. Only model names, supported effort levels and defaults reach the page. The provider and login are unchanged.
+- Added controls in Codex connection, New Project, game and tool briefs, with a settings shortcut in chat. Changes apply to future Codex requests across projects on this browser origin. Automatic mode retains the previous task choices. Explicit selections override them and are validated server-side. Each background job keeps its selection through all passes.
+- Verified the configured default with a read-only thread. A live request in a disposable browser successfully switched to GPT-6.2-Sol at Medium, produced three lantern puzzle pitches and used no project folders. Restored defaults there. No global configuration changes.
+- Passed 302 unit and service tests, production and portable builds, launcher readiness and the model settings walkthrough in Chrome and Edge. Covered reload, unsupported choices, multiple tabs, 390px width, request preview, background work and reset. Checked all 527 source ZIP entries against SHA-256 hashes in test-results/verify/model-settings.
+
+## Feature review · Milestone 1 · December 16, 2026
+
+- Overview is available from the sidebar. Saving a feature or posting feedback makes it the opening page for that project. The guided example is 3D flight boost. A first production task can seed the guide for other games. Blank projects can define their own player action.
+- Each thread keeps its original checks and build context, replies, recorded developer responses, manual verification and owner decisions. Search, version restore, backups and concurrent changes account for review records. The queue exports selected requests and can prefill the existing game editor for concepts and custom games. Live batch execution remains a later milestone.
+- All 306 unit and service tests passed. The review browser test used a disposable library to prove restart, selection, actual Tailwind settings, return from playtest, resolution, reopening, search, restore and a separate Recruitment concept. No live Codex request or user game edit was needed. Also passed the search, help, keyboard, history, merge, workspaces, portable and onboarding browser suites.

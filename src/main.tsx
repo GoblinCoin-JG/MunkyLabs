@@ -53,7 +53,9 @@ import {
   NotebookPen,
   MonitorPlay,
   ClipboardCheck,
+  LayoutDashboard,
 } from 'lucide-react'
+import { keepReview } from './review/model'
 import { type View, type Project, type PanelProps } from './types'
 import { taskTicket } from './book/taskTicket'
 import type { GameEdit } from './custom/context'
@@ -64,19 +66,7 @@ import { refreshSubjects } from './book/world'
 import { describeChange } from './book/continuity'
 import { expireStaging } from './custom/useStaging'
 import { usePreviews, loadBackground } from './custom/previews'
-import {
-  currentGame,
-  gamePatch,
-  gameLabel,
-  kinds,
-  uid,
-  views,
-  windward,
-  createProject,
-  startingGame,
-  createConcept,
-  download,
-} from './model'
+import { currentGame, gamePatch, gameLabel, kinds, uid, views, windward, startingGame, download } from './model'
 import { type GameKind, getAIStatus, type AIStatus } from './ai'
 import { Icon, Modal, CodexLogo } from './ui'
 import { mission } from './director/types'
@@ -85,11 +75,13 @@ import { Interview } from './Interview'
 import { asset } from './assets'
 import { extract } from './art/colors'
 import { studioColors, coverColors } from './art/identity'
-import { themes, suggestTheme, type Scenery } from './art/scenes'
+import { themes, type Scenery } from './art/scenes'
 import { FocusPicker } from './art/FocusPicker'
 import { Signature } from './art/Signature'
 import { Chat, type Draft } from './Chat'
+import { preferencesListener, withPreference } from './ai/codexPreferences'
 import { Connection } from './Connection'
+const NewProject = onDemandDialog('New project', () => import('./onboarding/NewProject').then((m) => m.NewProject))
 const Guide = onDemandDialog('Help & shortcuts', () => import('./workspaces/Guide').then((m) => m.Guide))
 const WorkInProgress = onDemandDialog('Work in progress', () =>
   import('./workspaces/WorkInProgress').then((m) => m.WorkInProgress),
@@ -107,6 +99,7 @@ const MergeReview = onDemandDialog(
 )
 const ExportCheck = lazy(() => import('./workspaces/ExportCheck'))
 const Art = lazy(() => import('./Art'))
+const Overview = lazy(() => import('./review/Overview'))
 import './shell.css'
 const Custom = lazy(() => import('./Custom'))
 const DesignDoc = lazy(() => import('./book').then((c) => ({ default: c.DesignDoc })))
@@ -142,8 +135,9 @@ type Entry = { project: Project; desc: string }
 const storage = new StudioStorage()
 
 function Main({ initial }: { initial: Studio }) {
+  const reviewing = !!initial.projects.find((q) => q.id === initial.id)?.reviewFeature
   const [studio, setStudio] = useState(initial),
-    [space, view] = useState<View>('canvas'),
+    [space, view] = useState<View>(reviewing ? 'overview' : 'canvas'),
     [tool, pick] = useState<string>(),
     [jump, focusItem] = useState<{ id: string }>(),
     [selected, select] = useState('')
@@ -157,7 +151,7 @@ function Main({ initial }: { initial: Studio }) {
   const [collapsed, collapse] = useState(false),
     [drawer, show] = useState(false),
     [mobile, narrow] = useState(innerWidth < 1000)
-  const [chat, talk] = useState(innerWidth >= 1000),
+  const [chat, talk] = useState(!reviewing && innerWidth >= 1000),
     [draft, write] = useState<Draft>({ text: '' }),
     [pop, modal] = useState<Pop>(null)
   const [status, setStatus] = useState<AIStatus>({ available: false, checking: true }),
@@ -260,7 +254,8 @@ function Main({ initial }: { initial: Studio }) {
     observer.observe(panel)
     return () => observer.disconnect()
   }, [space, custom, tool, drawer, p?.id, collapsed, game?.systems?.length, visualTools.length, p?.toolLayout])
-  const check = () => getAIStatus().then(setStatus)
+  const check = () => getAIStatus().then((next) => setStatus(withPreference(next)))
+  useEffect(() => preferencesListener(() => setStatus(withPreference)), [])
   useEffect(() => {
     check()
     const mq = window.matchMedia('(max-width:999px)')
@@ -378,7 +373,7 @@ function Main({ initial }: { initial: Studio }) {
       b = dir < 0 ? forward : back
     a(stack.slice(0, -1))
     b((old) => [...old, { project: p, desc: last.desc }])
-    replace(last.project)
+    replace(keepReview(last.project, p))
     if (edit && !gameJob) setEdit(undefined)
     if (
       custom &&
@@ -411,10 +406,10 @@ function Main({ initial }: { initial: Studio }) {
           chat,
           tool: space === 'tools' ? tool : undefined,
           visual: custom || undefined,
-          card: space === 'canvas' ? selected : undefined,
+          card: space === 'canvas' ? selected : space === 'overview' ? jump?.id : undefined,
         })
       talk(false)
-    } else if (mobile) talk(false)
+    } else if (mobile || v === 'overview') talk(false)
     else if (opened) talk(true)
   }
   function togglePlayer() {
@@ -431,7 +426,10 @@ function Main({ initial }: { initial: Studio }) {
         previous.tool?.startsWith('system/') && !game?.systems?.some((s) => 'system/' + s.key === previous.tool)
           ? undefined
           : previous.tool
-      const card = previous.card && p.cards.some((c) => c.id === previous.card) ? previous.card : undefined
+      const card =
+        previous.view === 'overview' || (previous.card && p.cards.some((c) => c.id === previous.card))
+          ? previous.card
+          : undefined
       navigate(previous.view, toolKey, card)
     }
     talk(!mobile && previous.chat)
@@ -550,6 +548,7 @@ function Main({ initial }: { initial: Studio }) {
     }
   }
   function openTool(id: string) {
+    if (id.startsWith('plan/')) return navigate('tools', undefined, id)
     if (id.startsWith('experiment/')) {
       if (!opened || custom) editGame()
       else {
@@ -588,8 +587,8 @@ function Main({ initial }: { initial: Studio }) {
     pick(undefined)
     back([])
     forward([])
-    navigate('canvas')
-    talk(!mobile)
+    navigate(project.reviewFeature ? 'overview' : 'canvas')
+    talk(!mobile && !project.reviewFeature)
   }
   async function workspaceAction(message: string, apply: () => Promise<void>) {
     if (changingWorkspace.current) return
@@ -642,7 +641,7 @@ function Main({ initial }: { initial: Studio }) {
           return {
             ...s,
             versions: v.id && outgoing === p ? s.versions : [before, ...(s.versions || [])],
-            projects: s.projects.map((q) => (q.id === p.id ? snapshot : q)),
+            projects: s.projects.map((q) => (q.id === p.id ? keepReview(snapshot, q) : q)),
           }
         })
         noteRestore((n) => n + 1)
@@ -933,7 +932,14 @@ function Main({ initial }: { initial: Studio }) {
     </>
   )
   const newProject = pop === 'new' && (
-    <ProjectEditor key="new" inheritedMode={p?.mode} close={close} launch={launch} modal={modal} update={update} />
+    <NewProject
+      project={p}
+      names={[...studio.projects, ...storage.library.values()].map((x) => x.name)}
+      status={status}
+      refresh={check}
+      close={close}
+      launch={launch}
+    />
   )
   const demo = storage.library.get('windward')
   const available = [...unopened, ...archived].filter((w) => !isDemo(w))
@@ -969,7 +975,7 @@ function Main({ initial }: { initial: Studio }) {
             <button aria-label="New project" className="library-choice" onClick={() => modal('new')}>
               <Plus />
               <strong>New project</strong>
-              <span>Start with a blank canvas</span>
+              <span>Develop an idea or start fresh</span>
             </button>
             <button
               aria-label="Import project"
@@ -1069,6 +1075,14 @@ function Main({ initial }: { initial: Studio }) {
       <div className="side-scroll" ref={sideNav}>
         <div className="side-section">Workspace</div>
         <div className="nav-buttons">
+          <button
+            title="Overview"
+            aria-current={space === 'overview' ? 'page' : undefined}
+            onClick={() => navigate('overview')}
+          >
+            <LayoutDashboard />
+            <span>Overview</span>
+          </button>
           <button
             title={p.concept ? 'Build game' : 'Current game'}
             aria-current={opened ? 'page' : undefined}
@@ -1292,6 +1306,8 @@ function Main({ initial }: { initial: Studio }) {
                   connect={() => modal('connection')}
                   status={status}
                 />
+              ) : space === 'overview' ? (
+                <Overview {...panel} pending={!!gameJob} prepare={(prompt) => editGame(prompt, { id: uid() })} />
               ) : space === 'canvas' ? (
                 <Board
                   {...panel}
@@ -1335,7 +1351,7 @@ function Main({ initial }: { initial: Studio }) {
                   initialObject={jump?.id}
                   visualTool={visualTool}
                   editGame={editGame}
-                  preparePlan={(message, plan) => editGame(message, { id: uid(), plan })}
+                  preparePlan={(message, plan) => editGame(message, { id: uid(), plans: [plan] })}
                 />
               ) : (
                 <Storyboard
@@ -1476,7 +1492,7 @@ function Main({ initial }: { initial: Studio }) {
           </div>
         </Modal>
       )}
-      {pop === 'settings' && <ProjectEditor p={p} close={close} launch={launch} modal={modal} update={update} />}
+      {pop === 'settings' && <StudioSettings p={p} close={close} launch={launch} modal={modal} update={update} />}
       {pop === 'connection' && <Connection status={status} check={check} close={close} />}
       {pop === 'history' && (
         <Modal title="Project history" wide close={close}>
@@ -1776,43 +1792,34 @@ function Main({ initial }: { initial: Studio }) {
   )
 }
 
-function ProjectEditor({
+function StudioSettings({
   p,
-  inheritedMode,
   close,
   launch,
   update,
   modal,
 }: {
-  p?: Project
-  inheritedMode?: Project['mode']
+  p: Project
   close: () => void
   launch: (p: Project) => void
   update: PanelProps['update']
   modal: (p: Pop) => void
 }) {
-  const creating = !p
-  const [guided, guide] = useState(false)
-  const [suggested, style] = useState(creating)
   const [matchError, matchIssue] = useState('')
   const [samples, setSamples] = useState<string[]>([])
-  const [name, set] = useState(creating ? '' : p.name),
-    [desc, describe] = useState(creating ? '' : p.description)
-  const [kind, choose] = useState<GameKind | 'concept'>(creating || p.concept ? 'concept' : p.game.kind)
-  const source = !creating && currentGame(p)
+  const [name, set] = useState(p.name),
+    [desc, describe] = useState(p.description)
+  const [kind, choose] = useState<GameKind | 'concept'>(p.concept ? 'concept' : p.game.kind)
+  const source = currentGame(p)
   const [useSource, setSource] = useState(!!source)
-  const [accent, paint] = useState(creating ? themes[0].accent : p.accent),
-    [board, tint] = useState(creating ? themes[0].board : p.board)
-  const [font, type] = useState(creating ? 'Inter' : p.font),
-    [plain, hide] = useState(!creating && p.theme === 'plain')
+  const [accent, paint] = useState(p.accent),
+    [board, tint] = useState(p.board)
+  const [font, type] = useState(p.font),
+    [plain, hide] = useState(p.theme === 'plain')
   const [backdrop, selectScene] = useState<Scenery>(p?.backdrop || 'hills')
   const [coverFocus, frameCover] = useState(p?.coverFocus)
   const [useCover, preferCover] = useState(p?.theme !== 'scene')
   const cover = useCover ? p?.cover : undefined
-  function guess(v: string) {
-    describe(v)
-    if (suggested) useTheme(suggestTheme(name + ' ' + v))
-  }
   function useTheme(t: (typeof themes)[number]) {
     selectScene(t.scene)
     paint(t.accent)
@@ -1828,7 +1835,6 @@ function ProjectEditor({
       setSamples(palette)
       paint(next.accent)
       tint(next.board)
-      style(false)
       hide(false)
       preferCover(true)
       matchIssue('')
@@ -1838,43 +1844,34 @@ function ProjectEditor({
   }
   function submit() {
     const title = name.trim() || 'Untitled project'
-    if (creating) {
-      const project =
-        kind === 'concept'
-          ? createConcept(title, desc.trim(), accent, board, inheritedMode)
-          : createProject(title, desc.trim(), kind, accent, board, inheritedMode)
-      launch({ ...project, font, backdrop })
-      if (guided) modal('interview')
-    } else {
-      update(
-        {
-          name: title,
-          description: desc.trim(),
-          board,
-          accent,
-          font,
-          theme: plain ? 'plain' : !useCover && p.cover ? 'scene' : 'art',
-          backdrop,
-          coverFocus,
-          activeGameId: useSource ? p.activeGameId : undefined,
-          concept: kind === 'concept' ? true : undefined,
-          game:
-            !useSource && (p.concept || kind !== p.game.kind) && kind !== 'concept'
-              ? startingGame(title, kind, accent)
-              : { ...p.game, title },
-        },
-        'Updated studio settings',
-        p.concept && kind !== 'concept'
-          ? 'Before first game'
-          : !useSource && (source || (!p.concept && kind !== p.game.kind))
-            ? 'Before game switch'
-            : undefined,
-      )
-      close()
-    }
+    update(
+      {
+        name: title,
+        description: desc.trim(),
+        board,
+        accent,
+        font,
+        theme: plain ? 'plain' : !useCover && p.cover ? 'scene' : 'art',
+        backdrop,
+        coverFocus,
+        activeGameId: useSource ? p.activeGameId : undefined,
+        concept: kind === 'concept' ? true : undefined,
+        game:
+          !useSource && (p.concept || kind !== p.game.kind) && kind !== 'concept'
+            ? startingGame(title, kind, accent)
+            : { ...p.game, title },
+      },
+      'Updated studio settings',
+      p.concept && kind !== 'concept'
+        ? 'Before first game'
+        : !useSource && (source || (!p.concept && kind !== p.game.kind))
+          ? 'Before game switch'
+          : undefined,
+    )
+    close()
   }
   return (
-    <Modal title={creating ? 'New project' : 'Studio settings'} close={close}>
+    <Modal title="Studio settings" close={close}>
       <form
         className="ml-stack"
         onSubmit={(e) => {
@@ -1889,24 +1886,21 @@ function ProjectEditor({
             maxLength={85}
             autoFocus
             value={name}
-            onChange={(e) => {
-              set(e.target.value)
-              if (suggested) useTheme(suggestTheme(e.target.value + ' ' + desc))
-            }}
+            onChange={(e) => set(e.target.value)}
           />
         </label>
         <label>
-          {creating ? 'What are you imagining?' : 'Game concept'}
+          Game concept
           <textarea
             rows={3}
             placeholder="Start with a feeling, a mechanic, or a story…"
             maxLength={4000}
             value={desc}
-            onChange={(e) => guess(e.target.value)}
+            onChange={(e) => describe(e.target.value)}
           />
         </label>
         <label>
-          {creating ? 'Starting game' : 'Current game'}
+          Current game
           <select
             value={useSource ? 'custom' : kind}
             onChange={(e) => {
@@ -1915,7 +1909,7 @@ function ProjectEditor({
               choose(e.target.value as GameKind | 'concept')
             }}
           >
-            {(creating || p.concept) && <option value="concept">Blank project</option>}
+            {p.concept && <option value="concept">Blank project</option>}
             {source && <option value="custom">Custom game · {source.title}</option>}
             {Object.entries(kinds).map(([k, v]) => (
               <option key={k} value={k}>
@@ -1926,11 +1920,9 @@ function ProjectEditor({
           <small>
             {kind === 'concept'
               ? 'Start with your ideas. Build a game with Codex or choose a template later.'
-              : creating
-                ? 'Start with a playable template. Change it anytime.'
-                : source
-                  ? 'Switching to a built-in game saves the previous game in history.'
-                  : 'Captured routes stay attached to their original game type and world seed.'}
+              : source
+                ? 'Switching to a built-in game saves the previous game in history.'
+                : 'Captured routes stay attached to their original game type and world seed.'}
           </small>
         </label>
         <div className="ml-stack identity">
@@ -1956,7 +1948,6 @@ function ProjectEditor({
                 title={t.name}
                 aria-pressed={accent === t.accent && backdrop === t.scene && board === t.board && font === t.font}
                 onClick={() => {
-                  style(false)
                   useTheme(t)
                 }}
               >
@@ -1977,7 +1968,6 @@ function ProjectEditor({
                 type="color"
                 value={accent}
                 onChange={(e) => {
-                  style(false)
                   paint(e.target.value)
                 }}
               />
@@ -1988,7 +1978,6 @@ function ProjectEditor({
                 type="color"
                 value={board}
                 onChange={(e) => {
-                  style(false)
                   tint(e.target.value)
                 }}
               />
@@ -1998,7 +1987,6 @@ function ProjectEditor({
               <select
                 value={font}
                 onChange={(e) => {
-                  style(false)
                   type(e.target.value)
                 }}
               >
@@ -2023,7 +2011,6 @@ function ProjectEditor({
                   <select
                     value={backdrop}
                     onChange={(e) => {
-                      style(false)
                       selectScene(e.target.value as Scenery)
                     }}
                   >
@@ -2037,14 +2024,12 @@ function ProjectEditor({
               )}
             </div>
           )}
-          {!creating && (
-            <label className="ml-use-cover">
-              <input type="checkbox" checked={!plain} onChange={() => hide(!plain)} /> Show project art in the
-              sidebar and game player
-            </label>
-          )}
+          <label className="ml-use-cover">
+            <input type="checkbox" checked={!plain} onChange={() => hide(!plain)} /> Show project art in the
+            sidebar and game player
+          </label>
         </div>
-        {!creating && p.cover && (
+        {p.cover && (
           <button type="button" className="ml-btn" onClick={matchCover}>
             <Palette />
             Match studio colors to cover art
@@ -2067,42 +2052,33 @@ function ProjectEditor({
             ))}
           </div>
         )}
-        {creating ? (
-          <div className="row">
-            <input type="checkbox" id="guided" checked={guided} onChange={() => guide(!guided)} />
-            <label htmlFor="guided">Start with a short design interview</label>
-          </div>
-        ) : (
-          <button type="button" className="ml-btn" onClick={() => modal('interview')}>
-            Start a design interview
+        <button type="button" className="ml-btn" onClick={() => modal('interview')}>
+          Start a design interview
+        </button>
+        <div className="row">
+          <button className="ml-link" type="button" onClick={() => modal('connection')}>
+            Codex settings
           </button>
-        )}
-        {!creating && (
-          <div className="row">
-            <button className="ml-link" type="button" onClick={() => modal('connection')}>
-              Codex settings
-            </button>
-            <span style={{ flex: 1 }} />
-            <button
-              className="ml-link"
-              type="button"
-              onClick={() =>
-                launch({ ...p, id: uid(), name: p.name + ' copy', game: { ...p.game, title: p.name + ' copy' } })
-              }
-            >
-              Duplicate
-            </button>
-            <button type="button" className="ml-link danger" onClick={() => modal('delete')}>
-              {storage.disk ? 'Archive' : 'Delete'}
-            </button>
-          </div>
-        )}
+          <span style={{ flex: 1 }} />
+          <button
+            className="ml-link"
+            type="button"
+            onClick={() =>
+              launch({ ...p, id: uid(), name: p.name + ' copy', game: { ...p.game, title: p.name + ' copy' } })
+            }
+          >
+            Duplicate
+          </button>
+          <button type="button" className="ml-link danger" onClick={() => modal('delete')}>
+            {storage.disk ? 'Archive' : 'Delete'}
+          </button>
+        </div>
         <div className="ml-actions">
           <button className="ml-btn" type="button" onClick={close}>
             Cancel
           </button>
           <button className="ml-btn primary">
-            {creating ? 'Create project' : 'Save changes'} <ArrowRight />
+            Save changes <ArrowRight />
           </button>
         </div>
       </form>

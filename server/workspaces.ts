@@ -11,6 +11,7 @@ import { playerPage } from '../src/engine/playerPage.ts'
 import { soundPrefix } from '../src/engine/cartridge/media.ts'
 import { cartridgePage } from '../src/engine/cartridge/page.ts'
 import { currentGame } from '../src/model.ts'
+import { keepReview } from '../src/review/model.ts'
 import type { Project } from '../src/types.ts'
 import type {
   Catalog,
@@ -665,7 +666,8 @@ export class WorkspaceStore {
         record = { ...old, revision, updated, versions, current, kind: restored.game.kind }
       } else if (input.action === 'restore') {
         if (!old || old.archived) throw conflict()
-        const current = await versionAt(folder, old, input.version)
+        const version = await versionAt(folder, old, input.version)
+        const current = { ...version, data: keepReview(version.data, old.current.data) }
         restored = await unpack(folder, current, this.publicDir)
         if (restored.id !== input.id) throw damaged()
         // Both the safety snapshot and the restored head become visible in a single rename.

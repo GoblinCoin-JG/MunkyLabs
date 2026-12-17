@@ -38,7 +38,7 @@ export function chatRequest(
       [p.name, game.title, game.description, ...game.controls.map((c) => c.label + ' ' + c.value)].join(' · '),
     message: q.text,
     mode: p.mode,
-    space,
+    space: space === 'overview' ? undefined : space,
     focus:
       current && !keep
         ? [current.kind, current.title, current.text, current.colors?.join(' ')].join(' ')

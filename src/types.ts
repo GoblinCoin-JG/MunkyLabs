@@ -1,7 +1,7 @@
 import type { Action, Mode, Space, ToolPlan } from './ai/types'
 import type { GameConfig } from './engine'
 import type { Beat } from './director/types'
-export type View = Space
+export type View = Space | 'overview'
 export type StudioTool = ToolPlan & { id: string }
 export type WatchedValue = { key: string; label: string; value: string; signature: string }
 export type Section = {
@@ -55,6 +55,8 @@ export type Message = {
 }
 export type ToolBinding = { toolId: string; control: string; gameId: string; setting: string }
 export type Project = {
+  reviewFeature?: import('./review/model').Feature
+  feedback?: import('./review/model').Thread[]
   tasks?: import('./book/tasks').Task[]
   players?: import('./engine/presentation').PlayerLook[]
   world?: import('./book/world').World

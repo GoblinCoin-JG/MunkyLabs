@@ -2,6 +2,7 @@ import { scenes } from '../art/scenes.ts'
 import { readLevel } from '../engine/levels.ts'
 import { readPlans } from '../workshop/plans.ts'
 import { readTasks } from '../book/tasks.ts'
+import { actions as reviewActions, entryLimit, threadLimit } from '../review/model.ts'
 import { posterPattern } from '../engine/presentation.ts'
 import type { Project } from '../types.ts'
 import { readPlan, toolKeys } from './validate.ts'
@@ -53,7 +54,7 @@ const num = (low: number, high: number, int = false) =>
 const flag = check((v) => typeof v === 'boolean')
 const id = matches(/^[\w:-]+$/, 160)
 const shortcut = matches(
-  /^(?:(?:built|visual|experiment)\/[\w:-]{1,160}|level\/(?:puzzle|platformer|flight2d|flight3d)|system\/[\w:-]{1,160}\/[A-Za-z]\w{0,31})$/,
+  /^(?:(?:built|visual|experiment)\/[\w:-]{1,160}|plan\/[A-Za-z]\w{0,31}|level\/(?:puzzle|platformer|flight2d|flight3d)|system\/[\w:-]{1,160}\/[A-Za-z]\w{0,31})$/,
   204,
 )
 const controlKey = check(
@@ -110,7 +111,43 @@ const points: Read = (value, path) => {
 }
 const focusPoint = object({ x: num(0, 100, true), y: num(0, 100, true) })
 const fingerprint = matches(/^\d+\.[a-z0-9]+\.[a-z0-9]+$/, 64)
+const feature = object({
+  id,
+  title: matches(/\S/, 120),
+  intent: matches(/\S/, 1600),
+  checks: matches(/\S/, 1600),
+})
+const build = object({
+  key: matches(/^(?:concept|\d+\.[a-z0-9]+\.[a-z0-9]+)$/, 64),
+  label: text(160),
+  source: text(600),
+  detail: text(600),
+})
+const at = num(0, 8640000000000000, true)
+const feedback = list(
+  object({
+    id,
+    at,
+    feature,
+    build,
+    body: matches(/\S/, 3000),
+    history: list(
+      object({
+        kind: one(...Object.keys(reviewActions)),
+        at,
+        build,
+        body: text(3000),
+        verify: optional(matches(/\S/, 1600)),
+      }),
+      entryLimit,
+    ),
+  }),
+  threadLimit,
+  true,
+)
 const read = object({
+  reviewFeature: optional(feature),
+  feedback: optional(feedback),
   id,
   name: title,
   description: text(),

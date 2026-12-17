@@ -99,6 +99,7 @@ try {
   for (const title of ['New garden', 'Imported garden']) {
     if (title === 'New garden') {
       await click('New project')
+      await click('Give me a blank workspace')
       await page.getByPlaceholder('Untitled project').fill(title)
       await click('Create project')
     } else {
@@ -292,8 +293,8 @@ try {
   await saved()
   await page.locator('.project-pick').click()
   await click('New project')
+  await click('Give me a blank workspace')
   await page.getByPlaceholder('Untitled project').fill('Rain Garden')
-  await page.locator('#guided').uncheck()
   await click('Create project')
   await saved()
   await click('Project files')

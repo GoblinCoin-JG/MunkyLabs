@@ -168,7 +168,7 @@ export function DescribeEditor({ project, status, initial, connect, close, revie
               label="Review editor request"
               status={status}
               project={project}
-              prepare={async (exclude) => ({ fields: request(exclude) })}
+              prepare={async (exclude) => ({ taskEffort: 'low', fields: request(exclude) })}
             />
           )}
         </div>

@@ -59,9 +59,10 @@ async function commit(name) {
 }
 async function create(name, text) {
   await click('New project')
+  await click('I have an idea')
   await page.getByPlaceholder('Untitled project').fill(name)
   await page.locator('dialog textarea').fill(text)
-  assert.equal(await page.locator('dialog select').first().inputValue(), 'concept')
+  assert.equal(await page.getByLabel('Starting game').count(), 0)
   await commit('Create project')
   return (await store.list()).projects.find((p) => p.name === name)
 }

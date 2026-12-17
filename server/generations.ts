@@ -26,11 +26,9 @@ const absent = (e: unknown) => (e as NodeJS.ErrnoException)?.code === 'ENOENT'
 // automatic resubmission of an interrupted model call.
 export class Generations {
   readonly folder: string
-  private backend: Backend
   private active = new Map<string, Active>()
-  constructor(root: string, backend: Backend) {
+  constructor(root: string) {
     this.folder = join(root, '.preview-jobs')
-    this.backend = backend
   }
   private file(id: string) {
     if (!isTicket(id)) throw new Failure(400, 'Invalid generation ticket.')
@@ -141,6 +139,7 @@ export class Generations {
     total: number,
     offset: number,
     release: () => void,
+    backend: Backend,
     ideas?: string[],
   ) {
     const file = this.file(id)
@@ -158,13 +157,13 @@ export class Generations {
     }
     const run: Active = { entry, controller: new AbortController(), done: Promise.resolve() }
     this.active.set(id, run)
-    run.done = this.execute(id, input, run, ideas).finally(() => {
+    run.done = this.execute(id, input, run, backend, ideas).finally(() => {
       release()
       this.active.delete(id)
     })
     return this.view(entry)
   }
-  private async execute(id: string, input: CartridgeRequest, run: Active, ideas?: string[]) {
+  private async execute(id: string, input: CartridgeRequest, run: Active, backend: Backend, ideas?: string[]) {
     const {
       entry,
       controller: { signal },
@@ -176,8 +175,8 @@ export class Generations {
         // Alternative ideas are independent edits of the exact same saved game.
         // Serial requests keep cancellation and rate limits predictable.
         const result = ideas
-          ? await makeCartridge(this.backend, input, signal, 0, ideas[pass])
-          : await makeCartridge(this.backend, { ...input, previous }, signal, pass)
+          ? await makeCartridge(backend, input, signal, 0, ideas[pass])
+          : await makeCartridge(backend, { ...input, previous }, signal, pass)
         signal.throwIfAborted()
         if (!ideas && pass && previous) {
           // A refinement cannot silently discard an editor, a tuned value or a

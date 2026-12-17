@@ -54,10 +54,22 @@ export function Guide({
           active={systemKey}
           go={(s) => (s.key === systemKey ? close() : navigate?.('tools', 'system/' + s.key))}
         >
+          <Topic first={area === 'overview'} title="Review a feature" icon={BookOpen}>
+            <p>
+              Open <b>Overview</b> to describe a feature, write a playtest and leave feedback. Select requests in{' '}
+              <b>Codex queue</b> to copy a brief. Saving a comment never starts work.
+            </p>
+            <p>
+              Open the request to record a response and verification steps. Check the game, save your result and
+              resolve the request or ask for another change. Restoring a game keeps the discussion.
+            </p>
+          </Topic>
           <Topic first={area === 'canvas'} title="Start with an idea" icon={Shapes}>
             <p>
-              Choose <b>New project</b>, give it a name and describe what a player does. Select the design
-              interview for a guided start. Revisit your answers in Studio settings.
+              Choose <b>New project</b> to describe an idea, explore three suggestions or open a blank workspace.
+              With a connection, ask Codex to develop your idea. Review the notes, first task and editor plans. You
+              can refine the proposal or uncheck any editor before creating your project. The design interview
+              remains available in Studio settings.
             </p>
             <p>
               Paste a reference on the Idea canvas or double-click a note to edit it. Select a card to resize it,

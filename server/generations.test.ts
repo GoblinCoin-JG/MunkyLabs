@@ -26,7 +26,17 @@ async function studio(t: TestContext, run: LocalCodex['run']) {
   const folder = await mkdtemp(join(tmpdir(), 'ml-generations-'))
   const store = new WorkspaceStore(folder, folder)
   const backend = {
-    codex: { check: async () => {}, run },
+    codex: {
+      check: async () => ({
+        model: 'fixture',
+        effort: 'low',
+        models: [
+          { id: 'fixture', name: 'Fixture', efforts: ['low', 'medium', 'high'] },
+          { id: 'other', name: 'Other', efforts: ['medium', 'high'], defaultEffort: 'medium' },
+        ],
+      }),
+      run,
+    },
     apiKey: '',
     model: 'test',
     imageModel: 'test',
@@ -205,4 +215,32 @@ test('each prototype is an independent patch of the saved game, including a resu
     next.ideas,
   )
   for (const r of requests) assert.equal(r.previous.code, previous.code)
+})
+
+test('concurrent background runs pin their own model and effort across every pass', async (t) => {
+  const received: { model?: string; effort?: string; previous: boolean }[] = []
+  const { send, result } = await studio(t, async (request) => {
+    const previous = !!JSON.parse(request.text).previous
+    received.push({ model: request.model, effort: request.effort, previous })
+    if (!previous) await sleep(40)
+    return build(previous ? 2 : 1)
+  })
+  const a = randomUUID(),
+    b = randomUUID()
+  const first = { 'X-MunkyLabs-Model': 'other', 'X-MunkyLabs-Effort': 'high' }
+  assert.equal((await send(task(a, 2), first)).status, 202)
+  assert.equal((await send(task(b), { 'X-MunkyLabs-Effort': 'low' })).status, 202)
+  assert.equal((await result(a)).status, 'ready')
+  assert.equal((await result(b)).status, 'ready')
+  assert.deepEqual(
+    received.filter((r) => r.model === 'other'),
+    [
+      { model: 'other', effort: 'high', previous: false },
+      { model: 'other', effort: 'high', previous: true },
+    ],
+  )
+  assert.deepEqual(
+    received.filter((r) => r.model === 'fixture'),
+    [{ model: 'fixture', effort: 'low', previous: false }],
+  )
 })

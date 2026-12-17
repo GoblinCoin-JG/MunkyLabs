@@ -3,6 +3,7 @@ import { levelId, designSummary } from '../workshop/levelDesign.ts'
 import { toolConnections } from '../workshop/connections.ts'
 import { paletteText } from '../art/palette.ts'
 import { currentGame } from '../model.ts'
+import { featureFor, status } from '../review/model.ts'
 import { worldIndex } from '../book/world.ts'
 import type { Project, View } from '../types.ts'
 
@@ -64,6 +65,19 @@ export function projectIndex(project: Project, preview?: { toolId?: string }) {
     project.description,
   )
   add({ view: 'canvas' }, 'Idea canvas', 'Workspace', project.cards.length + ' items')
+  add({ view: 'overview' }, 'Overview', 'Workspace', 'Feature guide, feedback and Codex queue')
+  const feature = featureFor(project)
+  if (feature)
+    add({ view: 'overview', item: 'guide' }, feature.title, 'Feature guide', feature.intent, feature.checks)
+  for (const thread of project.feedback || []) {
+    add(
+      { view: 'overview', item: 'thread/' + thread.id },
+      thread.body.slice(0, 100),
+      'Feedback',
+      thread.feature.title + ' · ' + status(thread),
+      [thread.id, thread.body, ...thread.history.map((e) => [e.body, e.verify].join(' '))].join(' '),
+    )
+  }
   add({ view: 'doc' }, 'Design doc', 'Workspace', project.sections.length + ' sections')
   add(
     { view: 'doc', item: 'production/' },

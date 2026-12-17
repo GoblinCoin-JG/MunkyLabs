@@ -26,6 +26,9 @@ function example(kind: Kind) {
           : undefined
   return JSON.stringify({ ...sample, fields })
 }
+export function editorFormats(kinds: Kind[] = planKinds.map((k) => k.kind)) {
+  return kinds.map((k) => k + ' — ' + details[k] + ' Example ' + example(k))
+}
 export async function draftEditor(backend: Backend, body: unknown, signal: AbortSignal) {
   const request = readEditorRequest(body)
   if (!request)
@@ -42,7 +45,7 @@ export async function draftEditor(backend: Backend, body: unknown, signal: Abort
           : 'Choose the best available type. Make the initial version small enough to try immediately, often 3–6 records. Use original subjects and adapt the examples to this project.',
         'System and field keys must start with a letter, use only ASCII letters, digits and underscores, max 32. Use distinct field keys. Declare 1–12 fields for fields, table and path. Every field has key, label up to 60 characters and type text, color (#rrggbb), toggle (boolean), choice (also give options as 1–24 distinct strings), or number (also give min, max and positive step). Each record has exactly these keys. Numeric values must be in range on min + n * step. Text values up to 180 characters.',
         'Use short distinctive IDs starting with a letter for objects and states. Layouts declare 1–16 roles, each a short name. Each object has a label, a role from that list, a shape and a hex color. Positions describe centers. Use simple shapes only. Keep each actionable object visible and in reach.',
-        ...kinds.map((k) => k + ' — ' + details[k] + ' Example ' + example(k)),
+        ...editorFormats(kinds),
       ].join('\n'),
       text: JSON.stringify(request),
       effort: 'low',

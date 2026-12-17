@@ -30,6 +30,7 @@ import { findResults, projectIndex, type Result } from './search'
 import './find.css'
 
 const icons = {
+  overview: BookOpen,
   canvas: Shapes,
   doc: BookOpen,
   tools: Wrench,

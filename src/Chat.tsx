@@ -1,4 +1,7 @@
+import { codexSummary } from './ai/codexModels'
 import { useChatMenu } from './navigation'
+import { taskBrief } from './book/production'
+import { taskTicket } from './book/taskTicket'
 import { useBrief } from './custom/useBrief'
 import { chatRequest } from './ai/chat'
 import { chatInputs } from './ai/validate'
@@ -341,6 +344,29 @@ export function Chat(props: Props) {
             [SlidersHorizontal, 'Create a tuning tool'],
             [Palette, 'Give my studio a forest theme'],
           ]
+  const firstTask = p.concept && p.tasks?.find((t) => t.phase === 'Planned' && !t.after.length)
+  if (firstTask) {
+    const plans = p.editorPlans || []
+    suggestions[0] = [
+      Clapperboard,
+      'Prepare first prototype',
+      () => {
+        const message = [
+          p.description,
+          taskBrief(p, firstTask),
+          plans.length
+            ? 'Use the selected editor plans in gameplay and make their effects easy to test.'
+            : 'Build a small playable prototype around this task.',
+        ]
+          .filter(Boolean)
+          .join('\n')
+          .slice(0, 5900)
+        props.editGame(message, { id: uid(), task: taskTicket(p, firstTask), plans: plans.map((s) => s.key) })
+      },
+    ]
+    if (plans.length)
+      suggestions[1] = [SlidersHorizontal, 'Edit ' + plans[0].title, () => onTool('plan/' + plans[0].key)]
+  }
   if (game) {
     if (primary) {
       suggestions.push([
@@ -413,6 +439,11 @@ export function Chat(props: Props) {
           <PanelRightClose />
         </Icon>
       </div>
+      {!!status.catalog && (
+        <button className="chat-model" onClick={settings} title="Change model and reasoning effort">
+          <span>{codexSummary(status.catalog, status.choice)}</span> <ChevronDown size={14} />
+        </button>
+      )}
       {menu && menu !== 'reset' && <div className="ml-shield" onClick={() => open(null)} />}
       {menu === 'chat' && (
         <div ref={menuList} className="ml-pop ml-list chat-options">

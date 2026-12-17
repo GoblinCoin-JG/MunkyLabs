@@ -1,4 +1,5 @@
 import type { StudioRequest, StudioResult, AIStatus } from './types.ts'
+import { preferenceHeaders } from './codexPreferences.ts'
 import { localReply } from './local.ts'
 import { readRequest, readPlan, validGeneratedImage } from './validate.ts'
 import { readReview, type ReviewInput } from '../book/review.ts'
@@ -23,7 +24,13 @@ export const portableStudio =
   (typeof MUNKY_PORTABLE !== 'undefined' && MUNKY_PORTABLE) ||
   (typeof location !== 'undefined' && location.protocol === 'file:')
 
+let codexActive = false
 export async function getAIStatus(): Promise<AIStatus> {
+  const status = await connectionStatus()
+  codexActive = status.available && status.provider === 'codex' && !!status.catalog
+  return status
+}
+async function connectionStatus(): Promise<AIStatus> {
   if (portableStudio)
     return {
       available: false,
@@ -34,7 +41,7 @@ export async function getAIStatus(): Promise<AIStatus> {
   try {
     const response = await fetch(prefix + 'status', {
       headers,
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(20000),
       cache: 'no-store',
     })
     if (response.ok) {
@@ -52,7 +59,7 @@ async function send(path: string, body: unknown, signal?: AbortSignal) {
     method: 'POST',
     signal,
     body: JSON.stringify(body),
-    headers: { ...headers, 'Content-Type': 'application/json' },
+    headers: { ...headers, ...(codexActive ? preferenceHeaders() : {}), 'Content-Type': 'application/json' },
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data)
@@ -122,6 +129,13 @@ export async function suggestFeel(source: Cartridge, goal: string, signal: Abort
   const plan = readFeel(await send('feel', { game, goal }, signal), game)
   if (!plan) throw Error('The proposed settings no longer fit this game.')
   return plan
+}
+
+export function requestWorkspace(
+  input: import('../onboarding/brief.ts').Request,
+  signal: AbortSignal,
+): Promise<unknown> {
+  return send('onboarding', input, signal)
 }
 
 export async function draftEditor(input: EditorRequest, signal: AbortSignal) {

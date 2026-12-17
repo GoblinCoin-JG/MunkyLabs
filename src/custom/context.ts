@@ -16,7 +16,7 @@ export type GameEdit = {
   id: string
   task?: import('../book/taskTicket').TaskTicket
   mission?: boolean
-  plan?: string
+  plans?: string[]
 }
 
 // The server sees a bounded working brief, never a dump of stored images or

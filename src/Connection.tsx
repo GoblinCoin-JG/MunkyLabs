@@ -1,3 +1,4 @@
+import { CodexSettings } from './ai/CodexSettings'
 import { useState } from 'react'
 import { Check, Copy, Laptop, RefreshCw } from 'lucide-react'
 import { portableStudio, type AIStatus } from './ai'
@@ -76,27 +77,31 @@ export function Connection({ status, check, close }: Props) {
         </div>
         {status.available ? (
           <>
+            {codex && <CodexSettings status={status} />}
             <p>
               {codex
                 ? 'MunkyLabs uses your local Codex session. Your ChatGPT plan’s usage limits apply.'
                 : 'MunkyLabs uses the server’s OpenAI API key. API usage may incur charges.'}
             </p>
-            <p>
-              Requests share your prompt and relevant project context with OpenAI. Chat can include selected game
-              records and world notes. Game and tool edits and playtest plans include source and editable values.
-              Local art, model and sound files are represented by names and keys. Attached images and selected
-              frames are shared as pictures.
-            </p>
-            <p>
-              Design review uses text. Playtest review shares recorded states and actions, with one frame only if
-              selected. Each extra pass or separate idea uses another request.
-            </p>
-            {status.background && (
+            <details>
+              <summary>What gets shared</summary>
               <p>
-                Background runs need the local server. This browser retains your request and attachments for up to
-                seven days. Completed source drafts also use the local preview cache.
+                Requests share your prompt and relevant project context with OpenAI. Chat can include selected game
+                records and world notes. Game and tool edits and playtest plans include source and editable values.
+                Local art, model and sound files are represented by names and keys. Attached images and selected
+                frames are shared as pictures.
               </p>
-            )}
+              <p>
+                Design review uses text. Playtest review shares recorded states and actions, with one frame only if
+                selected. Each extra pass or separate idea uses another request.
+              </p>
+              {status.background && (
+                <p>
+                  Background runs need the local server. This browser retains your request and attachments for up
+                  to seven days. Completed source drafts also use the local preview cache.
+                </p>
+              )}
+            </details>
             {status.images === false && (
               <p>Image generation is unavailable on this connection. You can still upload references.</p>
             )}

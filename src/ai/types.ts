@@ -52,6 +52,8 @@ export type StudioRequest = {
 }
 export type StudioResult = { reply: string; actions: Action[]; source: 'local' | 'codex' }
 export type AIStatus = {
+  catalog?: import('./codexModels').CodexCatalog
+  choice?: import('./codexModels').CodexPreference
   background?: boolean
   available: boolean
   checking?: boolean

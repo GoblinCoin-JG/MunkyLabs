@@ -12,14 +12,27 @@ Press **?** or open **Help & shortcuts** for the current area. Search for an ins
 
 Use **Skip to workspace** at the start of the keyboard tab order to move past the sidebar. In a Codex menu, use the up and down arrows to choose an action and Enter to select it. Escape closes the open menu or dialog. On a narrow screen, a second Escape closes the side panel. While the menu or chat covers the workspace, the canvas ignores its shortcuts.
 
+### Review a feature
+
+Open **Overview** from the sidebar in an existing project. Each project can track one featured mechanic. Saving its guide or posting its first request makes Overview the opening page for that project. Your canvas and tools remain available.
+
+1. Open **Feature guide** to describe what a player does and write a check per line. A project with a production plan starts with the first task. For a playable example, the optional Windward project has a **Flight boost** guide linked to Flight lab.
+2. Choose **Leave feedback**. The original description, checks and current game settings stay with the thread. Save a reply or acknowledge the request. Your comments stay local.
+3. Select the requests you want in **Codex queue**. Review the brief, copy or download it, and mark the work in progress. For a concept or custom game, **Prepare game edit** can open a brief that fits the editor when there is no pending preview. You still decide whether to submit it.
+4. After a change, open the request in **Feedback**. Choose **Record response**, describe the actual change or paste the developer's report, add verification steps and choose **Mark ready for review**. Recording a response never edits game files.
+5. Compare the reported settings with the response. **Play current build** opens the game. Return to the request, check the steps and record the manual result. Resolve it or write a reply and choose **Request changes**. You can reopen resolved requests with a reason.
+
+Use **Find in project** to search the guide, reports and replies. Project backups include the review history. Restoring an older game version keeps the current discussion. Before the first build you can review plans, but playtest results require a playable game.
+
 ### Make your first playable scene
 
-1. Choose **New project** and describe the player’s goal. For example, “Grow three bundles of herbs in a rooftop garden and sell them before sunset.” New projects start blank. Use **Open Windward demo** only if you want to explore the sample.
-2. Use the design interview to turn your answers into canvas notes and draft sections. Revisit it through **Studio settings**. Use **Read more** for a long note, including a locked one. Double-click an unlocked note to edit it. Drop or paste a picture onto the canvas, then select it to discuss it or add it to the storyboard. In **Art direction**, compare references and set a cover. Studio settings can sample its colors.
-3. Open **Build game**. Choose **2D**, **3D** or **Let Codex choose**. Try “Use the mouse to plant and harvest herbs. Give me an editable table of plants, growing times and prices.” Select **Generate preview**. For a local start, open **Choose a playable template** to try the built-in games, change the goal or board size and shuffle the scenery. **Use this template** starts the game in the current project. You can also play a layout or canvas story locally.
-4. Select **Start game** and try the controls. **Focus preview** keeps the player and settings in view. Exit focus or press Escape to return without restarting. Review **What changed** and any effects on tools or design decisions. **Apply to game** keeps the game in this project and saves the previous state in history. **Discard** leaves the saved game intact.
-5. When you apply a draft, settings or proposed game data, or save a change to a game’s artwork, models or sounds, the studio tests the first frames in an isolated local player. You can cancel before saving. On failure, go back to the preview or prepare a correction. This short startup check cannot test every control, path or outcome.
-6. Return to **Current game** to make another change, or discuss it in chat and choose **Preview edit**. Switch between **Saved version** and **Draft** to play each from the start. **Playtest** and **Export → Playable game** use the saved version.
+1. Choose **New project**. **I have an idea** accepts a rough description. **Help me find an idea** offers three pitches based on optional preferences, with local suggestions available offline. **Give me a blank workspace** needs only an optional name. Windward remains a separate, optional demo.
+2. With a connection, choose **Develop with Codex** to turn a brief into a workspace. Review the canvas notes, design doc, art direction, first task, and starting data for one or two game-specific editors. Request revisions or deselect editors before choosing **Create project**. Closing the dialog leaves one resumable idea in this tab. Creating a blank project preserves it. You can also create directly from your brief without contacting a model.
+3. In a planned workspace, open an editor from **Project tools**. **Prepare first prototype** in chat opens an editable game brief with your planned task and editors selected. Review what to include before sending. Creating a project never starts a game build. The design interview is available in **Studio settings**. Use **Read more** for a long note, including a locked one. Double-click an unlocked note to edit it. Drop or paste a picture onto the canvas, then select it to discuss it or add it to the storyboard. In **Art direction**, compare references and set a cover. Studio settings can sample its colors.
+4. Open **Build game**. Choose **2D**, **3D** or **Let Codex choose**. Try “Use the mouse to plant and harvest herbs. Give me an editable table of plants, growing times and prices.” Select **Generate preview**. For a local start, open **Choose a playable template** to try the built-in games, change the goal or board size and shuffle the scenery. **Use this template** starts the game in the current project. You can also play a layout or canvas story locally.
+5. Select **Start game** and try the controls. **Focus preview** keeps the player and settings in view. Exit focus or press Escape to return without restarting. Review **What changed** and any effects on tools or design decisions. **Apply to game** keeps the game in this project and saves the previous state in history. **Discard** leaves the saved game intact.
+6. When you apply a draft, settings or proposed game data, or save a change to a game’s artwork, models or sounds, the studio tests the first frames in an isolated local player. You can cancel before saving. On failure, go back to the preview or prepare a correction. This short startup check cannot test every control, path or outcome.
+7. Return to **Current game** to make another change, or discuss it in chat and choose **Preview edit**. Switch between **Saved version** and **Draft** to play each from the start. **Playtest** and **Export → Playable game** use the saved version.
 
 Use **Ctrl / ⌘ K** to find a tool, object, row, section, mission beat or check in this project. Press **?** to open Help & shortcuts. On the idea canvas use V to select, H to pan, D to draw, N to add a note and 0 to fit the board.
 
@@ -263,7 +276,15 @@ Open the local URL printed by Vite. The **ChatGPT** badge in the chat panel mean
 
 Chat, screenshot feedback, design proposals, game edits and custom tools use your Codex session. Your plan’s model access and usage limits apply. Concept art also requires a plan with image generation and a Codex session that returns an inline image. If an image is unavailable you can still upload references. A failed Codex request never retries against the API.
 
-The CLI manages its own credentials. MunkyLabs asks it for the login type and starts a fresh, ephemeral, read-only thread for each request. Only direct same-origin localhost clients may use the login. Static HTML, forwarded requests and the managed Codex cloud environment cannot use it.
+The CLI manages its own credentials. MunkyLabs asks it for the login type, model list and configured defaults and starts a fresh, ephemeral, read-only thread for each request. Only direct same-origin localhost clients may use the login. Static HTML, forwarded requests and the managed Codex cloud environment cannot use it.
+
+### Choose the Codex model and reasoning effort
+
+Open **Codex connection** from the project library, select the model below the chat header, or expand **Model & effort** in New Project or a game or tool brief. The menus show the models and effort levels offered by your local ChatGPT login. Choose **Check connection** to refresh them after switching accounts.
+
+**Default** follows the model configured in Codex. **Automatic by task** uses the configured effort for chat and art requests, Low for planning and first builds, and Medium for game or tool revisions. When you choose another model, automatic mode uses its recommended effort for chat and art, and for any task level the model lacks. A specific effort overrides automatic mode for new requests. Higher settings can take longer. Running builds keep their selections through the remaining passes.
+
+Changes save immediately for all projects in this browser at this studio address. **Restore defaults** clears the selections. They stay separate from the global Codex configuration and project backups. The offline edition and API-key connections have separate settings.
 
 ### Review a Codex request
 

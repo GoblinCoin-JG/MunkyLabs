@@ -13,7 +13,7 @@ const write = (data) => process.stdout.write(JSON.stringify(data) + '\n')
 const event = (method, params) => write({ method, params: { threadId, ...params } })
 const item = (data) => event('item/completed', { item: data, turnId: 'turn' })
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
-let instructions
+let instructions, model
 for await (const line of createInterface({ input: process.stdin })) {
   const { id, method, params } = JSON.parse(line)
   const reply = (result) => write({ id, result })
@@ -22,16 +22,46 @@ for await (const line of createInterface({ input: process.stdin })) {
     assert.equal(params.refreshToken, false)
     const type = process.env.CODEX_HOME === 'fixture-key' ? 'apiKey' : 'chatgpt'
     reply({ account: { type, email: 'private@example.invalid' }, userId: 'hidden-id' })
-  } else if (method === 'config/read') reply({ config: { mcp_servers: { private: { enabled: true } } } })
-  else if (method === 'thread/start') {
+  } else if (method === 'config/read')
+    reply({
+      config: {
+        model: 'test-astra',
+        model_reasoning_effort: 'xhigh',
+        mcp_servers: { private: { enabled: true } },
+      },
+    })
+  else if (method === 'model/list') {
+    assert.equal(params.includeHidden, false)
+    const entry = (model, displayName, levels) => ({
+      model,
+      displayName,
+      supportedReasoningEfforts: levels.map((reasoningEffort) => ({
+        reasoningEffort,
+        description: 'private details',
+      })),
+      defaultReasoningEffort: 'medium',
+      private: 'hidden-id',
+    })
+    if (params.cursor === 'next') reply({ data: [entry('test-sol', 'Sol', ['medium', 'high'])], nextCursor: null })
+    else
+      reply({
+        data: [
+          entry('test-astra', 'Astra', ['low', 'medium', 'xhigh']),
+          { ...entry('secret', 'Hidden', []), hidden: true },
+        ],
+        nextCursor: 'next',
+      })
+  } else if (method === 'thread/start') {
     assert.equal(params.config.mcp_servers.private.enabled, false)
     assert.equal(params.ephemeral, true)
     assert.equal(params.sandbox, 'read-only')
     assert.equal(params.approvalPolicy, 'never')
     assert.deepEqual(params.environments, [])
+    model = params.model || 'test-astra'
     instructions = params.baseInstructions
     reply({
       thread: { id: threadId, ephemeral: true },
+      model,
       modelProvider: 'openai',
       sandbox: { type: 'readOnly', networkAccess: false },
       approvalPolicy: 'never',
@@ -65,6 +95,10 @@ for await (const line of createInterface({ input: process.stdin })) {
     } else {
       assert.match(instructions, /MunkyLabs/)
       const request = JSON.parse(message.text)
+      if (request.message === 'Verify settings') {
+        assert.equal(model, 'test-sol')
+        assert.equal(params.effort, 'high')
+      }
       assert.equal(request.image, undefined)
       assert.equal(request.apiKey, undefined)
       assert.deepEqual(image, { type: 'image', url: 'data:image/webp;base64,UklGRg==' })

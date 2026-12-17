@@ -114,6 +114,7 @@ try {
   })
   await page.goto(server.resolvedUrls.local[0])
   await click('New project')
+  await click('I have an idea')
   await page.getByPlaceholder('Untitled project').fill(game.title)
   await page.locator('dialog textarea').fill('Draw art1 in the center of the lagoon.')
   await save('Create project')

@@ -1,3 +1,4 @@
+import { preferenceHeaders } from '../ai/codexPreferences'
 import { readTicket, type TaskTicket } from '../book/taskTicket'
 import { readPlans } from '../workshop/plans'
 import { createStore, entries, get, update } from 'idb-keyval'
@@ -91,7 +92,11 @@ async function api(
     method: 'POST',
     cache: 'no-store',
     redirect: 'error',
-    headers: { 'X-MunkyLabs': 'studio', 'Content-Type': 'application/json' },
+    headers: {
+      ...(action === 'start' ? preferenceHeaders() : {}),
+      'X-MunkyLabs': 'studio',
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({ id, action, ...body }),
     signal: AbortSignal.timeout(12000),
   })

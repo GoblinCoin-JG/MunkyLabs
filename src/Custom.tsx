@@ -26,6 +26,7 @@ import {
   ImagePlus,
   Images,
 } from 'lucide-react'
+import { ModelOptions } from './ai/CodexSettings'
 import { RequestPreview, previewGeneration } from './ai/RequestPreview'
 import { type AIStatus } from './ai'
 import { cartridgeHTML, type Cartridge } from './engine/cartridge'
@@ -205,9 +206,7 @@ function Editor({
         : undefined,
     [game, project.beats, saved],
   )
-  const [selectedPlans, selectPlans] = useState<string[]>(
-    job?.plans?.map((s) => s.key) || (edit?.plan ? [edit.plan] : []),
-  )
+  const [selectedPlans, selectPlans] = useState<string[]>(job?.plans?.map((s) => s.key) || edit?.plans || [])
   const [attachMission, includeMission] = useState(!!edit?.mission || !!job?.mission)
   const targetSystem = selectedGame?.systems?.find((s) => s.key === target)
   const [dimension, dimensionSelect] = useState('Auto')
@@ -1721,6 +1720,9 @@ function Editor({
                 <small>Replaces the current mission data in this preview.</small>
               )}
             </label>
+          )}
+          {!pending && (
+            <ModelOptions status={status} revision={!!active} morePasses={!!status.background && passes > 1} />
           )}
           {status.background && !pending && (
             <RunOptions

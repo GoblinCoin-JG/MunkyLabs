@@ -49,6 +49,7 @@ type Area = Partial<Project>
 const groups = [
   ['Project name', ['name']],
   ['Project brief', ['description']],
+  ['Feature guide', ['reviewFeature']],
   ['Appearance', ['theme', 'backdrop', 'cover', 'coverFocus', 'font', 'accent', 'board']],
   ['Art direction', ['artNotes']],
   ['Game palette', ['gamePalette']],
@@ -61,6 +62,7 @@ const groups = [
   ['Codex mode', ['mode']],
 ] as const satisfies readonly (readonly [string, readonly (keyof Project)[]])[]
 const collections = {
+  feedback: 'Feedback request',
   cards: 'Canvas card',
   links: 'Canvas link',
   sections: 'Design decision',
@@ -94,6 +96,7 @@ function describe(p: Area) {
   if (p.cover !== undefined)
     return [p.font, p.accent, p.cover ? 'Custom cover' : p.backdrop || p.theme].filter(Boolean).join(' · ')
   if (p.world) return p.world.notes.length + ' notes · ' + p.world.links.length + ' relationships'
+  if (p.reviewFeature) return brief(p.reviewFeature.title + ' · ' + p.reviewFeature.intent)
   if (p.mediaLibrary)
     return (p.mediaLibrary.models?.length || 0) + ' models · ' + (p.mediaLibrary.sounds?.length || 0) + ' sounds'
   if (p.toolLayout) return p.toolLayout.pinned.length + ' pinned · ' + p.toolLayout.hidden.length + ' hidden'

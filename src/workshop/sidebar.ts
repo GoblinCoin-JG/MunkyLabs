@@ -5,7 +5,7 @@ import type { Project } from '../types.ts'
 import { systemNames } from './systems.ts'
 import { toolConnections } from './connections.ts'
 
-type Kind = 'built' | 'visual' | 'system' | 'experiment'
+type Kind = 'plan' | 'built' | 'visual' | 'system' | 'experiment'
 export type Shortcut = { kind: Kind; key: string; id: string; label: string; detail: string; icon: string }
 export type Layout = { pinned: string[]; hidden: string[] }
 
@@ -34,6 +34,17 @@ export function shortcuts(project: Project, details = false) {
       }),
     )
   }
+  if (project.concept)
+    for (const plan of project.editorPlans || []) {
+      items.push({
+        kind: 'plan',
+        key: 'plan/' + plan.key,
+        id: 'plan/' + plan.key,
+        label: plan.title,
+        detail: 'Editor plan · ' + systemNames[plan.kind],
+        icon: plan.kind,
+      })
+    }
   for (const system of game?.systems || []) {
     items.push({
       kind: 'system',

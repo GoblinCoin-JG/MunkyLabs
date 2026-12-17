@@ -1,3 +1,4 @@
+import { codexSummary } from './codexModels'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ScanText, CircleCheck, TriangleAlert } from 'lucide-react'
@@ -20,7 +21,13 @@ import './requestPreview.css'
 
 type Fields = Partial<Omit<StudioRequest, 'image'>> &
   Partial<Omit<CartridgeRequest, 'image'>> & { message: string }
-type Snapshot = { fields: Fields; image?: string; ideas?: string[]; passes?: number }
+type Snapshot = {
+  taskEffort?: 'low' | 'medium'
+  fields: Fields
+  image?: string
+  ideas?: string[]
+  passes?: number
+}
 interface Props {
   project: Project
   status: AIStatus
@@ -39,6 +46,7 @@ export async function previewGeneration(
     await prepareGeneration({ ...request, message: request.message || '…' }, signal),
   )
   return {
+    taskEffort: fields.previous ? 'medium' : 'low',
     image,
     fields: request.message ? fields : { ...fields, message: '' },
     ideas: payload.ideas,
@@ -100,7 +108,12 @@ function Review({ project, status, prepare, close }: Props & { close: () => void
           </div>
           <span>
             {name}
-            {status.model ? ' · ' + status.model : ''}
+            {status.catalog
+              ? ' · ' +
+                codexSummary(status.catalog, status.choice, snapshot?.taskEffort, (snapshot?.passes || 0) > 1)
+              : status.model
+                ? ' · ' + status.model
+                : ''}
           </span>
         </div>
         <div className="rq-grid">

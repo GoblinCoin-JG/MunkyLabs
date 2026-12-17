@@ -4,6 +4,7 @@ import type { GameKind, Action, Mode } from './ai/types'
 
 export const uid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2)
 export const views: Record<View, string> = {
+  overview: 'Overview',
   canvas: 'Idea canvas',
   doc: 'Design doc',
   art: 'Art direction',
